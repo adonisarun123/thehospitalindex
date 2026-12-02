@@ -10,7 +10,7 @@ export const post: Post = {
   category: "Emergencies",
   keywords: ["emergency number India", "112", "108 ambulance", "emergency treatment rights", "Good Samaritan law India", "Parmanand Katara"],
   datePublished: "2026-11-23",
-  dateModified: "2026-11-23",
+  dateModified: "2026-11-30",
   factsCheckedOn: "2026-11-23",
   summary:
     "Call 112, India’s single emergency number, or 108 for an ambulance in most states. Go to the nearest hospital with an emergency department rather than a preferred brand further away. The Supreme Court has held that treatment of an injured person cannot wait for police or legal formalities, and people who help accident victims in good faith are protected by law.",
@@ -54,7 +54,7 @@ export const post: Post = {
     },
     {
       type: "p",
-      text: "The Charter of Patients’ Rights also lists the right to emergency care: a hospital should not deny basic emergency care, or demand an advance payment before giving it. See our guide to [patients’ rights in India](/blog/patient-rights-india-charter).",
+      text: "The Charter of Patients’ Rights (as updated in 2021) adds that when a patient is referred or transferred in an emergency, referral transport will be provided free of cost as far as possible and will not be refused for want of payment. See our guide to [patients’ rights in India](/blog/patient-rights-india-charter).",
     },
     { type: "h2", id: "good-samaritan", text: "Helping someone after a road accident" },
     {
