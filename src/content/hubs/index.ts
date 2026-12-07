@@ -1,12 +1,13 @@
 import type { HubPage } from "@/content/types";
 import { hubs as week2026w48 } from "./2026-w48";
 import { hubs as week2026w49 } from "./2026-w49";
+import { hubs as week2026w50 } from "./2026-w50";
 
 /**
  * Every reviewed hub page. Each weekly batch lives in its own file named by
  * ISO week (YYYY-wNN) so a pull request touches one new file plus this list.
  */
-export const hubPages: HubPage[] = [...week2026w48, ...week2026w49];
+export const hubPages: HubPage[] = [...week2026w48, ...week2026w49, ...week2026w50];
 
 export function hubPath(h: HubPage): string {
   const base = `/hospitals/${h.state}/${h.city}`;
