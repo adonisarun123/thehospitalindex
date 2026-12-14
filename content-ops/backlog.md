@@ -7,9 +7,9 @@ item when it ships and note the slug.
 ## Insurance and costs
 - [x] Room rent limit and proportionate deduction → room-rent-limit-proportionate-deduction
 - [x] Reimbursement claim steps and documents → health-insurance-reimbursement-claim-process
-- [ ] Why was my health insurance claim rejected, and how do I appeal (grievance officer → Bima Bharosa → Ombudsman)
-- [ ] Pre- and post-hospitalisation expenses: what counts and how long
-- [ ] Waiting periods: initial, pre-existing disease, specific illness, maternity
+- [x] Why was my health insurance claim rejected, and how do I appeal (grievance officer → Bima Bharosa → Ombudsman) → health-insurance-claim-rejected-how-to-appeal (w49)
+- [x] Pre- and post-hospitalisation expenses: what counts and how long → pre-post-hospitalisation-expenses-health-insurance
+- [x] Waiting periods: initial, pre-existing disease, specific illness, maternity → health-insurance-waiting-period-india (maternity only touched on)
 - [ ] Day care procedures: what they are and whether insurance covers them
 - [ ] Co-payment, deductible and sub-limits explained with examples
 - [ ] Non-payable items (consumables) on a hospital bill
@@ -17,18 +17,23 @@ item when it ships and note the slug.
 - [ ] Senior citizen admissions: what to check in a policy and at the branch
 - [ ] Hospital package price vs itemised billing
 - [ ] Hospital deposit / advance at admission: can they demand it in an emergency
+- [ ] Is physiotherapy or rehabilitation covered by health insurance (inpatient, post-hospitalisation, OPD add-ons)
+- [ ] Ayushman Vay Vandana for people aged 70+: how to get the card and use it at a private hospital
+- [ ] Moratorium period: what changes after five years of continuous cover
+- [ ] Maternity cover: waiting periods and what a delivery claim pays
 
 ## Patient rights
 - [x] Detention over unpaid bills / release of a body → can-hospital-detain-patient-unpaid-bill-india
 - [ ] Discharge against medical advice (DAMA/LAMA): what it means for you and your insurance
-- [ ] How to complain about a hospital (state clinical establishments authority, consumer commission)
+- [x] How to complain about a hospital (state clinical establishments authority, consumer commission) → how-to-complain-about-hospital-india
+- [ ] Filing a consumer complaint against a hospital on e-Jagriti, step by step
 - [ ] Can a hospital force me to buy medicines from its pharmacy
 - [ ] Medico-legal cases (MLC): what they are, and why emergency treatment cannot wait for them
 
 ## Choosing care
 - [x] Questions before planned surgery → questions-to-ask-hospital-before-surgery
-- [ ] Government vs private hospital: how to decide for a specific need
-- [ ] What a NICU is and when a delivery hospital needs one
+- [x] Government vs private hospital: how to decide for a specific need → government-vs-private-hospital-india
+- [x] What a NICU is and when a delivery hospital needs one → what-is-a-nicu-delivery-hospital-india (w49)
 - [ ] Multispecialty vs specialty hospital vs nursing home
 - [ ] Teaching hospitals: what changes for the patient
 - [ ] Choosing a hospital for a parent's planned surgery from another city
@@ -36,8 +41,9 @@ item when it ships and note the slug.
 ## Emergencies
 - [ ] 108 vs 112 vs private ambulance: what to call and what it costs
 - [ ] Chest pain / stroke: why going to the nearest capable emergency department matters (process only, no clinical advice)
-- [ ] Road accident: Good Samaritan protection and cashless treatment scheme for accident victims
+- [x] Road accident: Good Samaritan protection and cashless treatment scheme for accident victims → road-accident-cashless-treatment-pm-rahat (w49)
 
 ## Using this directory
 - [ ] How to check a hospital's NABH status yourself
 - [ ] How to check whether a branch is PM-JAY empanelled
+- [ ] NABH on a branch profile: full accreditation vs entry-level certification vs empanelment registration

@@ -5,10 +5,13 @@ import { post as branch } from "./branch";
 import { post as cashless } from "./cashless";
 import { post as choose } from "./choose-hospital-branch";
 import { post as claimRejected } from "./claim-rejected";
+import { post as complain } from "./complain-about-hospital";
 import { post as emergency } from "./emergency";
+import { post as govtVsPrivate } from "./government-vs-private";
 import { post as nabh } from "./nabh";
 import { post as nicu } from "./nicu";
 import { post as pmjay } from "./pmjay";
+import { post as prePost } from "./pre-post-hospitalisation";
 import { post as records } from "./records";
 import { post as reimbursement } from "./reimbursement";
 import { post as reviews } from "./reviews";
@@ -17,8 +20,9 @@ import { post as roadAccident } from "./road-accident";
 import { post as roomRent } from "./room-rent";
 import { post as terms } from "./terms";
 import { post as unpaidBill } from "./unpaid-bill";
+import { post as waitingPeriods } from "./waiting-periods";
 
-const ALL: Post[] = [choose, emergency, cashless, pmjay, rights, records, nabh, admission, branch, reviews, terms, roomRent, reimbursement, unpaidBill, beforeSurgery, claimRejected, nicu, roadAccident];
+const ALL: Post[] = [choose, emergency, cashless, pmjay, rights, records, nabh, admission, branch, reviews, terms, roomRent, reimbursement, unpaidBill, beforeSurgery, claimRejected, nicu, roadAccident, waitingPeriods, prePost, complain, govtVsPrivate];
 
 /** Newest first; ties keep the editorial order above. */
 export const posts: Post[] = [...ALL].sort((a, b) => b.datePublished.localeCompare(a.datePublished));
