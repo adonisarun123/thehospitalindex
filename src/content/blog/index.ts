@@ -6,6 +6,10 @@ import { post as cashless } from "./cashless";
 import { post as choose } from "./choose-hospital-branch";
 import { post as claimRejected } from "./claim-rejected";
 import { post as complain } from "./complain-about-hospital";
+import { post as coPayment } from "./co-payment";
+import { post as hospitalTypes } from "./hospital-types";
+import { post as nabhLevels } from "./nabh-levels";
+import { post as portability } from "./portability";
 import { post as emergency } from "./emergency";
 import { post as govtVsPrivate } from "./government-vs-private";
 import { post as nabh } from "./nabh";
@@ -22,7 +26,7 @@ import { post as terms } from "./terms";
 import { post as unpaidBill } from "./unpaid-bill";
 import { post as waitingPeriods } from "./waiting-periods";
 
-const ALL: Post[] = [choose, emergency, cashless, pmjay, rights, records, nabh, admission, branch, reviews, terms, roomRent, reimbursement, unpaidBill, beforeSurgery, claimRejected, nicu, roadAccident, waitingPeriods, prePost, complain, govtVsPrivate];
+const ALL: Post[] = [choose, emergency, cashless, pmjay, rights, records, nabh, admission, branch, reviews, terms, roomRent, reimbursement, unpaidBill, beforeSurgery, claimRejected, nicu, roadAccident, waitingPeriods, prePost, complain, govtVsPrivate, coPayment, portability, nabhLevels, hospitalTypes];
 
 /** Newest first; ties keep the editorial order above. */
 export const posts: Post[] = [...ALL].sort((a, b) => b.datePublished.localeCompare(a.datePublished));
