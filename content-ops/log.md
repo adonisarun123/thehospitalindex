@@ -25,3 +25,10 @@ One line per item. Newest at the bottom. Used to avoid repeating a question.
 | 2026-w50 | hub | /hospitals/rajasthan/jaipur/specialty/orthopaedics | Orthopaedic hospitals in Jaipur |
 | 2026-w50 | hub | /hospitals/tamil-nadu/chennai/specialty/physical-medicine-and-rehabilitation | Physical medicine and rehabilitation in Chennai |
 | 2026-w50 | hub | /hospitals/karnataka/bengaluru/specialty/orthopaedics | Orthopaedic hospitals in Bengaluru |
+| 2026-w52 | post | /blog/ayushman-vay-vandana-card-senior-citizens-70 | How do I apply for the Ayushman Vay Vandana card, and can I use it at a private hospital? |
+| 2026-w52 | post | /blog/day-care-treatment-health-insurance | Is day care treatment covered by health insurance without 24 hours of hospitalisation? |
+| 2026-w52 | post | /blog/how-to-choose-hospital-for-delivery-india | How do I choose a hospital for delivery, and what should I ask before booking? |
+| 2026-w52 | post | /blog/hospital-deposit-before-emergency-treatment-india | Can a hospital demand an advance or deposit before emergency treatment? |
+| 2026-w52 | hub | /hospitals/tamil-nadu/chennai/specialty/general-surgery | General surgery hospitals in Chennai |
+| 2026-w52 | hub | /hospitals/rajasthan/jaipur/specialty/general-surgery | General surgery hospitals in Jaipur |
+| 2026-w52 | hub | /hospitals/maharashtra/pune/specialty/obstetrics-and-gynaecology | Maternity / OBG hospitals in Pune |
