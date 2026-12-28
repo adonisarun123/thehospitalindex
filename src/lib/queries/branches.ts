@@ -279,7 +279,7 @@ export async function listFacets(f: ListFilters) {
 }
 
 /** How many indexable branches a taxonomy hub has inside a geography (SEO-01). */
-export async function countIndexable(f: Pick<ListFilters, "scope" | "specialtyIds" | "serviceIds">): Promise<number> {
+export async function countIndexable(f: Pick<ListFilters, "scope" | "specialtyIds" | "serviceIds" | "payerCodes">): Promise<number> {
   const { where } = whereClauses(f, []);
   const rows = await many<{ n: number }>(sql`select count(*)::int as n ${FROM} where ${where} and b.is_indexable`);
   return rows[0]?.n ?? 0;

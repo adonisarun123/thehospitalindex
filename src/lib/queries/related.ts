@@ -19,7 +19,7 @@ async function many<T>(q: SQL): Promise<T[]> {
   return rows as T[];
 }
 
-export type HubScope = { stateId?: string; districtId?: string; settlementId?: string; specialtyId?: string; serviceId?: string };
+export type HubScope = { stateId?: string; districtId?: string; settlementId?: string; specialtyId?: string; serviceId?: string; payerCode?: string };
 
 function scopeWhere(s: HubScope): SQL {
   const c: SQL[] = [sql`b.status = 'published'`];
@@ -32,6 +32,10 @@ function scopeWhere(s: HubScope): SQL {
   if (s.serviceId)
     c.push(sql`exists (select 1 from branch_offering o where o.branch_id = b.id and o.ended_at is null
       and o.status in ${PUBLIC_STATUS} and o.service_id = ${s.serviceId})`);
+  if (s.payerCode)
+    c.push(sql`exists (select 1 from branch_payer p where p.branch_id = b.id and p.payer_code = ${s.payerCode}
+      and p.status = 'checked_against_source' and (p.expires_on is null or p.expires_on >= current_date)
+      and p.last_checked_at > now() - make_interval(days => ${POLICY.refreshDays.payers}))`);
   return sql.join(c, sql` and `);
 }
 

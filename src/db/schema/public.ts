@@ -1036,3 +1036,43 @@ export const branchRating = pgTable(
     ),
   ],
 );
+
+/* ───────────────────────── scheme rate lists ───────────────────────── */
+
+/**
+ * A government scheme's notified package rate for a treatment or test (e.g. the
+ * CGHS rate list). This is what the scheme pays an empanelled hospital for a
+ * beneficiary; it is not a branch's own price (that is `branch_price`).
+ * One row per scheme code and city tier; amounts are integer paise.
+ */
+export const treatmentRate = pgTable(
+  "treatment_rate",
+  {
+    id: id(),
+    scheme: text("scheme").notNull(),
+    code: text("code").notNull(),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    speciality: text("speciality").notNull(),
+    tier: smallint("tier").notNull(),
+    nonNabhPaise: bigint("non_nabh_paise", { mode: "number" }).notNull(),
+    nabhPaise: bigint("nabh_paise", { mode: "number" }).notNull(),
+    superSpecialityPaise: bigint("super_speciality_paise", { mode: "number" }).notNull(),
+    effectiveFrom: date("effective_from").notNull(),
+    sourceRecordId: uuid("source_record_id")
+      .notNull()
+      .references(() => sourceRecord.id),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("treatment_rate_uq").on(t.scheme, t.code, t.tier),
+    index("treatment_rate_slug_idx").on(t.scheme, t.slug),
+    index("treatment_rate_speciality_idx").on(t.scheme, t.speciality),
+    check("treatment_rate_tier", sql`${t.tier} between 1 and 3`),
+    check(
+      "treatment_rate_nonnegative",
+      sql`${t.nonNabhPaise} >= 0 and ${t.nabhPaise} >= 0 and ${t.superSpecialityPaise} >= 0`,
+    ),
+    check("treatment_rate_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+  ],
+);

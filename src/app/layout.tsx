@@ -46,6 +46,8 @@ const FOOTER = [
     links: [
       ["/hospitals", "Browse by state"],
       ["/specialties", "Specialties"],
+      ["/schemes/cghs", "CGHS hospitals"],
+      ["/treatment-prices", "Treatment prices"],
       ["/search", "Search hospitals"],
       ["/blog", "Patient guides"],
       ["/glossary", "Glossary"],

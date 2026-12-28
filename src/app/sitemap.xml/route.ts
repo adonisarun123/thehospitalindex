@@ -10,6 +10,7 @@ export async function GET() {
   return sitemapIndex([
     { path: "/sitemaps/static.xml", lastmod: null },
     { path: "/sitemaps/hubs.xml", lastmod: hubs },
+    { path: "/sitemaps/schemes.xml", lastmod: null },
     { path: "/sitemaps/blog.xml", lastmod: lastModified() || null },
     ...shards.map((s) => ({ path: `/sitemaps/branches-${s.slug}.xml`, lastmod: s.lastmod })),
   ]);

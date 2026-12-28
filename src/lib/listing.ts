@@ -77,6 +77,8 @@ export type ListingInput = {
   /** A taxon fixed by the route itself (city-specialty hub), not a removable filter. */
   lockedSpecialtyId?: string;
   lockedServiceId?: string;
+  /** A scheme fixed by the route (city-scheme hub): only branches with a current, register-checked empanelment. */
+  lockedPayerCode?: string;
   /** Free text is only accepted on /search. */
   allowQuery?: boolean;
   /** Locality slugs → ids, when the scope is a settlement. */
@@ -131,6 +133,7 @@ export async function loadListing(input: ListingInput, sp: SearchParams): Promis
     ownerships,
     specialtyIds: input.lockedSpecialtyId ? [input.lockedSpecialtyId] : specialties.map((s) => specBySlug.get(s)!),
     serviceIds: input.lockedServiceId ? [input.lockedServiceId] : services.map((s) => svcBySlug.get(s)!),
+    payerCodes: input.lockedPayerCode ? [input.lockedPayerCode] : undefined,
     accessCodes: access,
     localityIds: localities.map((s) => input.localityIdsBySlug![s]),
     emergency,
