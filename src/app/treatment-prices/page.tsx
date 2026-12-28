@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { listRates } from "@/lib/queries/schemes";
@@ -11,20 +12,34 @@ export const dynamic = "force-dynamic";
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const anchor = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export async function generateMetadata(): Promise<Metadata> {
+type Props = { searchParams: Promise<{ speciality?: string | string[] }> };
+
+/** The index lists the speciality headings; `?speciality=` opens one of them, so no page carries all 2,000 links. */
+async function load(props: Props) {
   const rates = await listRates("cghs");
+  const groups = new Map<string, typeof rates>();
+  for (const r of rates) groups.set(r.speciality, [...(groups.get(r.speciality) ?? []), r]);
+  const want = (await props.searchParams).speciality;
+  const open = typeof want === "string" ? [...groups.keys()].find((g) => anchor(g) === want) ?? null : null;
+  return { rates, groups, open, unknown: want !== undefined && !open };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { rates, open, unknown } = await load(props);
+  if (unknown) notFound();
   return {
-    title: "CGHS Rate List: Package Rates for Treatments and Tests",
-    description: `The CGHS package rate for ${rates.length} treatments, procedures and tests, by city tier and hospital accreditation, from the Health Ministry's rate list in force from 13 October 2025.`,
-    alternates: { canonical: abs(urls.treatmentPrices()) },
+    title: open ? `${open}: CGHS Rates` : "CGHS Rate List: Package Rates for Treatments and Tests",
+    description: open
+      ? `CGHS package rates for ${open.toLowerCase()} items, from the Health Ministry's rate list in force from 13 October 2025.`
+      : `The CGHS package rate for ${rates.length} treatments, procedures and tests, by city tier and hospital accreditation, from the Health Ministry's rate list in force from 13 October 2025.`,
+    alternates: { canonical: abs(open ? `${urls.treatmentPrices()}?speciality=${anchor(open)}` : urls.treatmentPrices()) },
     robots: { index: rates.length > 0, follow: true },
   };
 }
 
-export default async function TreatmentPrices() {
-  const rates = await listRates("cghs");
-  const groups = new Map<string, typeof rates>();
-  for (const r of rates) groups.set(r.speciality, [...(groups.get(r.speciality) ?? []), r]);
+export default async function TreatmentPrices(props: Props) {
+  const { rates, groups, open, unknown } = await load(props);
+  if (unknown) notFound();
   const path = urls.treatmentPrices();
   return (
     <>
@@ -52,17 +67,22 @@ export default async function TreatmentPrices() {
         {groups.size ? (
           <nav aria-label="Specialities" className="mt-6">
             <ul className="flex flex-wrap gap-x-4 gap-y-1">
-              {[...groups.keys()].map((g) => (
+              {[...groups.entries()].map(([g, items]) => (
                 <li key={g}>
-                  <a className="link inline-flex min-h-11 items-center" href={`#${anchor(g)}`}>
+                  <Link
+                    className="link inline-flex min-h-11 items-center"
+                    href={`${path}?speciality=${anchor(g)}`}
+                    aria-current={g === open ? "page" : undefined}
+                  >
                     {g}
-                  </a>
+                  </Link>{" "}
+                  <span className="meta">({items.length})</span>
                 </li>
               ))}
             </ul>
           </nav>
         ) : null}
-        {[...groups.entries()].map(([g, items]) => (
+        {[...groups.entries()].filter(([g]) => g === open).map(([g, items]) => (
           <section key={g} aria-labelledby={anchor(g)} className="mt-10">
             <h2 id={anchor(g)} className="text-lg font-semibold">
               {g} <span className="meta">({items.length})</span>
