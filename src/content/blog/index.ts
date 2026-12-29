@@ -10,7 +10,10 @@ import { post as coPayment } from "./co-payment";
 import { post as hospitalTypes } from "./hospital-types";
 import { post as nabhLevels } from "./nabh-levels";
 import { post as portability } from "./portability";
+import { post as dayCare } from "./day-care";
+import { post as deliveryHospital } from "./delivery-hospital";
 import { post as emergency } from "./emergency";
+import { post as emergencyDeposit } from "./emergency-deposit";
 import { post as govtVsPrivate } from "./government-vs-private";
 import { post as nabh } from "./nabh";
 import { post as nicu } from "./nicu";
@@ -24,9 +27,10 @@ import { post as roadAccident } from "./road-accident";
 import { post as roomRent } from "./room-rent";
 import { post as terms } from "./terms";
 import { post as unpaidBill } from "./unpaid-bill";
+import { post as vayVandana } from "./vay-vandana";
 import { post as waitingPeriods } from "./waiting-periods";
 
-const ALL: Post[] = [choose, emergency, cashless, pmjay, rights, records, nabh, admission, branch, reviews, terms, roomRent, reimbursement, unpaidBill, beforeSurgery, claimRejected, nicu, roadAccident, waitingPeriods, prePost, complain, govtVsPrivate, coPayment, portability, nabhLevels, hospitalTypes];
+const ALL: Post[] = [choose, emergency, cashless, pmjay, rights, records, nabh, admission, branch, reviews, terms, roomRent, reimbursement, unpaidBill, beforeSurgery, claimRejected, nicu, roadAccident, waitingPeriods, prePost, complain, govtVsPrivate, coPayment, portability, nabhLevels, hospitalTypes, vayVandana, dayCare, deliveryHospital, emergencyDeposit];
 
 /** Newest first; ties keep the editorial order above. */
 export const posts: Post[] = [...ALL].sort((a, b) => b.datePublished.localeCompare(a.datePublished));
