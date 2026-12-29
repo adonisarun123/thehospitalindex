@@ -171,7 +171,43 @@ def insurer_loader(code: str, label: str):
 INSURER_POLICY = {"payer_mode": "cashless", "operating_evidence": False, "add_phone": False, "set_geo": False,
                   "create": False, "speciality_map": {}, "contact_label": None}
 
+def state_loader(code: str, label: str, namespace: str | None):
+    """Loader for a state scheme list parsed by scripts/sources/fetch_state_schemes.py (name and district only)."""
+    def load(d: Path) -> list[Rec]:
+        out = []
+        with open(d / f"state_{code}.csv", encoding="utf-8", newline="") as fh:
+            for x in csv.DictReader(fh):
+                ref = f"{label}{', as on ' + x['as_on'] if x['as_on'] else ''}, ID {x['key']}"
+                out.append(Rec(key=x["key"], name=x["name"], state=x["state"], city=x["district"],
+                               ident=(namespace, x["key"]) if namespace else None,
+                               specialities=[s.strip() for s in x["specialities"].split(",") if s.strip()], reference=ref))
+        return out
+    return load
+
+
+# A state health agency's list is an official register: it counts as operating evidence. It gives a name and
+# a district only, so it never creates a branch, and the contact numbers some lists print belong to nodal
+# officers, so no phone is taken from it.
+STATE_POLICY = {"payer_mode": "government_empanelment", "operating_evidence": True, "add_phone": False, "set_geo": True,
+                "create": False, "contact_label": None}
+
+
+def state_register(code, payer_code, payer_name, label, url, namespace, plan=None):
+    return {"loader": state_loader(code, label, namespace),
+            "source": ("authority_register", f"{label} ({url.split('/')[2]})", url, f"State health agency's published list ({url.split('/')[2]})", None),
+            "payer": ("government_scheme", payer_code, payer_name), "plan": plan,
+            "speciality_map": CGHS_SPECIALITY, **STATE_POLICY}
+
+
 REGISTERS = {
+    "pm-jay-haryana": state_register("pm-jay-haryana", "pm-jay", "PM-JAY", "Haryana AB PM-JAY empanelled hospital list",
+                                     "https://ayushmanbharat.haryana.gov.in/pm-jay/", "pmjay", plan="Haryana"),
+    "cchf-haryana": state_register("cchf-haryana", "cchf-haryana", "CCHF (Haryana)", "Haryana CCHF empanelled hospital list",
+                                   "https://ayushmanbharat.haryana.gov.in/cchf/", "cchf-haryana"),
+    "mmsy-punjab": state_register("mmsy-punjab", "mmsy-punjab", "MMSY (Punjab)", "Punjab MMSY empanelled hospital list",
+                                  "https://sha.punjab.gov.in/shapunjab/empanelled-hospitals", "mmsy-punjab"),
+    "mhis-meghalaya": state_register("mhis-meghalaya", "mhis-meghalaya", "MHIS (Meghalaya)", "Meghalaya MHIS empanelled hospital list",
+                                     "https://mhis.org.in/empaneled-hospitals/", None),
     "iffco-tokio": {
         "loader": insurer_loader("iffco-tokio", "IFFCO Tokio network hospital list"),
         "source": ("editor_verified_public", "IFFCO Tokio network hospital list (iffcotokio.co.in)",
@@ -209,11 +245,19 @@ GENERIC = set("institute institutes medical medicare eye heart cancer care healt
               "society mission charitable group international national".split())
 
 
+# How government lists shorten facility kinds; spelled out so "SDH Ambala Cantt" meets "Sub District Hospital Ambala Cantt".
+ABBREVIATION = {"sdh": "sub district", "dh": "district", "chc": "community health", "phc": "primary health",
+                "uphc": "urban primary health", "gh": "general", "ch": "civil"}
+
+
 def tokens(s: str) -> list[str]:
     s = re.sub(r"\(.*?\)", " ", s.lower()).replace("&", " and ")
     s = re.sub(r"[^a-z0-9 ]+", " ", s)
     s = re.sub(r"\b([a-z]) (?=[a-z]\b)", r"\1", s)   # initials: "g g medical" -> "gg medical"
-    return [t for t in s.split() if t not in STOP]
+    out: list[str] = []
+    for t in s.split():
+        out.extend(ABBREVIATION.get(t, t).split())
+    return [t for t in out if t not in STOP]
 
 
 def core(toks: list[str]) -> list[str]:
@@ -523,7 +567,7 @@ def main() -> None:
 
             # empanelment: confirm a row the hospital itself listed, else add one
             row = (payer_rows[bid],) if bid in payer_rows else None
-            vals = (r.plan, r.valid_from, r.valid_to, src_id, now)
+            vals = (r.plan or reg.get("plan"), r.valid_from, r.valid_to, src_id, now)
             if row:
                 cur.execute("""update branch_payer set mode = %s, status = 'checked_against_source', plan = %s,
                                       effective_from = %s, expires_on = %s, source_record_id = %s, last_checked_at = %s, updated_at = now()
