@@ -11,9 +11,9 @@ item when it ships and note the slug.
 - [x] Pre- and post-hospitalisation expenses: what counts and how long → pre-post-hospitalisation-expenses-health-insurance
 - [x] Waiting periods: initial, pre-existing disease, specific illness, maternity → health-insurance-waiting-period-india (maternity only touched on)
 - [ ] Day care procedures: what they are and whether insurance covers them
-- [ ] Co-payment, deductible and sub-limits explained with examples
+- [x] Co-payment, deductible and sub-limits explained with examples → co-payment-deductible-sub-limit-health-insurance (w51)
 - [ ] Non-payable items (consumables) on a hospital bill
-- [ ] Portability: switching health insurer without losing waiting-period credit
+- [x] Portability: switching health insurer without losing waiting-period credit → health-insurance-portability-india (w51)
 - [ ] Senior citizen admissions: what to check in a policy and at the branch
 - [ ] Hospital package price vs itemised billing
 - [ ] Hospital deposit / advance at admission: can they demand it in an emergency
@@ -21,6 +21,9 @@ item when it ships and note the slug.
 - [ ] Ayushman Vay Vandana for people aged 70+: how to get the card and use it at a private hospital
 - [ ] Moratorium period: what changes after five years of continuous cover
 - [ ] Maternity cover: waiting periods and what a delivery claim pays
+- [ ] Top-up and super top-up policies: how the deductible works across claims
+- [ ] No-claim bonus / cumulative bonus: how it grows and when it is reduced
+- [ ] Customer Information Sheet: how to read the one-page summary of a health policy
 
 ## Patient rights
 - [x] Detention over unpaid bills / release of a body → can-hospital-detain-patient-unpaid-bill-india
@@ -34,9 +37,10 @@ item when it ships and note the slug.
 - [x] Questions before planned surgery → questions-to-ask-hospital-before-surgery
 - [x] Government vs private hospital: how to decide for a specific need → government-vs-private-hospital-india
 - [x] What a NICU is and when a delivery hospital needs one → what-is-a-nicu-delivery-hospital-india (w49)
-- [ ] Multispecialty vs specialty hospital vs nursing home
+- [x] Multispecialty vs specialty hospital vs nursing home → multispecialty-vs-specialty-hospital-vs-nursing-home (w51)
 - [ ] Teaching hospitals: what changes for the patient
 - [ ] Choosing a hospital for a parent's planned surgery from another city
+- [ ] Rehabilitation after a stroke or joint replacement: inpatient rehab vs outpatient sessions (process only)
 
 ## Emergencies
 - [ ] 108 vs 112 vs private ambulance: what to call and what it costs
@@ -46,4 +50,6 @@ item when it ships and note the slug.
 ## Using this directory
 - [ ] How to check a hospital's NABH status yourself
 - [ ] How to check whether a branch is PM-JAY empanelled
-- [ ] NABH on a branch profile: full accreditation vs entry-level certification vs empanelment registration
+- [ ] CGHS and ECHS: how to check that a hospital is empanelled for your treatment
+- [ ] Why the same hospital chain shows different NABH status at different branches
+- [x] NABH on a branch profile: full accreditation vs entry-level certification vs empanelment registration → nabh-accreditation-vs-entry-level-certification (w51)
