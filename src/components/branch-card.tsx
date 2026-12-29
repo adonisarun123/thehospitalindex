@@ -45,7 +45,7 @@ function FactChip({ text, status }: { text: string; status: string }) {
 
 /**
  * CARD-01 order: linked branch name → locality and city → ownership/type →
- * sourced fact chips → native rating or its empty state → View hospital.
+ * sourced fact chips → native rating when the branch has one → View hospital.
  * On wide screens the rating and actions sit in their own column so cards scan like a table.
  */
 export function BranchCard({ branch, headingLevel = "h2" }: { branch: Card; headingLevel?: "h2" | "h3" }) {
@@ -93,35 +93,36 @@ export function BranchCard({ branch, headingLevel = "h2" }: { branch: Card; head
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-line pt-4 lg:w-64 lg:shrink-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
-        <div>
-          {rating ? (
-            <>
-              <p className="flex items-baseline gap-1.5">
-                <span className="display flex items-center gap-1 text-3xl leading-none font-extrabold">
-                  <StarIcon className="size-5 text-star" />
-                  {rating}
-                </span>
-                <span className="meta">out of 5</span>
-              </p>
-              <p className="meta mt-1">
-                {branch.nativeReviewCount} patient {branch.nativeReviewCount === 1 ? "review" : "reviews"}, visit evidence checked
-              </p>
-            </>
-          ) : (
-            <p className="meta">No patient reviews yet. Ratings from other sites are never mixed in.</p>
-          )}
-          {branch.sourceLinks.map((l) => (
-            // CARD-02 / EXT-01: a plain outbound link; no external score is copied on-site.
-            <a key={l.code} href={l.url} rel="noopener nofollow" className="link mr-4 inline-flex min-h-11 items-center gap-1 text-sm">
-              Reviews on {l.provider}
-              <span className="sr-only"> (external site)</span>
-              <ExternalIcon />
-            </a>
-          ))}
-        </div>
+      <div className="flex flex-col gap-3 border-t border-line pt-4 lg:w-56 lg:shrink-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
+        {/* Until a branch has reviews this column is actions only: an empty-state line on every card said nothing. */}
+        {rating || branch.sourceLinks.length ? (
+          <div>
+            {rating ? (
+              <>
+                <p className="flex items-baseline gap-1.5">
+                  <span className="display flex items-center gap-1 text-3xl leading-none font-extrabold">
+                    <StarIcon className="size-5 text-star" />
+                    {rating}
+                  </span>
+                  <span className="meta">out of 5</span>
+                </p>
+                <p className="meta mt-1">
+                  {branch.nativeReviewCount} patient {branch.nativeReviewCount === 1 ? "review" : "reviews"}, visit evidence checked
+                </p>
+              </>
+            ) : null}
+            {branch.sourceLinks.map((l) => (
+              // CARD-02 / EXT-01: a plain outbound link; no external score is copied on-site.
+              <a key={l.code} href={l.url} rel="noopener nofollow" className="link mr-4 inline-flex min-h-11 items-center gap-1 text-sm">
+                Reviews on {l.provider}
+                <span className="sr-only"> (external site)</span>
+                <ExternalIcon />
+              </a>
+            ))}
+          </div>
+        ) : null}
 
-        <div className="mt-auto flex flex-wrap gap-2 lg:flex-col">
+        <div className={`flex flex-wrap gap-2 lg:flex-col ${rating || branch.sourceLinks.length ? "mt-auto" : ""}`}>
           <Link href={href} className="btn-primary flex-1 lg:flex-none">
             View hospital<span className="sr-only">: {full}</span>
           </Link>

@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { Breadcrumbs, type Crumb } from "@/components/breadcrumbs";
 import { InitialsTile } from "@/components/branch-card";
-import { ExternalIcon, PhoneIcon, PinIcon, RouteIcon, StarIcon } from "@/components/icons";
+import { ChevronIcon, ExternalIcon, PhoneIcon, PinIcon, RouteIcon, StarIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { TrustLabel, formatDate } from "@/components/trust-label";
 import { displayRating } from "@/lib/gates";
@@ -12,6 +12,7 @@ import { VISIT_LABEL } from "@/lib/policy";
 import { branchRelated } from "@/lib/queries/related";
 import { findRedirect, getBranchCore, getBranchProfile, listReviews, type BranchCore, type Hours } from "@/lib/queries/profile";
 import { abs, breadcrumbLd, hospitalLd } from "@/lib/schema-org";
+import { SCHEMES } from "@/lib/schemes";
 import { titleCaseEnum } from "@/lib/text";
 import { parseBranchParam, urls } from "@/lib/urls";
 
@@ -82,6 +83,69 @@ const rupees = (paise: number) => new Intl.NumberFormat("en-IN", { style: "curre
 const hoursText = (h: Hours) =>
   h.isClosed ? "Closed" : h.is24h ? "Open 24 hours" : `${h.opens}–${h.closes}${h.crossesMidnight ? " (next day)" : ""}`;
 
+const CHECKED = "checked_against_source";
+const names = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : (xs[0] ?? ""));
+
+/** One date, or the span when a group's facts were read on different days. */
+function dateRange(items: { lastCheckedAt: string | null }[]): string | null {
+  const days = items
+    .map((i) => i.lastCheckedAt)
+    .filter((d): d is string => Boolean(d))
+    .map((d) => new Date(d).getTime())
+    .sort((a, b) => a - b);
+  if (!days.length) return null;
+  const first = formatDate(new Date(days[0]));
+  const last = formatDate(new Date(days[days.length - 1]));
+  return first === last ? last : `${first} to ${last}`;
+}
+
+const PILL = "inline-flex min-h-11 flex-wrap items-center gap-x-2 rounded-3xl px-4 py-1.5";
+const pillTone = (checked: boolean) => (checked ? "bg-teal-tint text-teal-dark" : "border border-line bg-surface text-ink");
+/** Above this many, the rest of a group sits behind "Show more" so a long list does not bury the page. */
+const COLLAPSE_AFTER = 14;
+
+/**
+ * PRD-03 without the repetition: facts that share a trust label sit under that label once,
+ * with the date they were read, instead of each row carrying its own copy of it.
+ * Checked facts come first.
+ */
+function LabelledGroups<T extends { status: string; lastCheckedAt: string | null }>({
+  items,
+  render,
+}: {
+  items: T[];
+  render: (item: T, checked: boolean) => React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-5">
+      {[CHECKED, "hospital_supplied"].map((status) => {
+        const group = items.filter((i) => i.status === status);
+        if (!group.length) return null;
+        const checked = status === CHECKED;
+        const when = dateRange(group);
+        const rest = group.slice(COLLAPSE_AFTER);
+        return (
+          <div key={status}>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <TrustLabel status={status} />
+              <span className="meta">
+                {group.length} listed{when ? ` · ${checked ? "checked" : "received"} ${when}` : ""}
+              </span>
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-2">{group.slice(0, COLLAPSE_AFTER).map((i) => render(i, checked))}</ul>
+            {rest.length ? (
+              <details className="mt-2">
+                <summary className="link inline-flex min-h-11 cursor-pointer items-center font-medium">Show {rest.length} more</summary>
+                <ul className="mt-1 flex flex-wrap gap-2">{rest.map((i) => render(i, checked))}</ul>
+              </details>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="card mt-6 scroll-mt-24 p-5 sm:p-6">
@@ -125,12 +189,86 @@ export default async function BranchPage(props: Props) {
   const hasServices = departments.length + services.length > 0;
   const hasPeople = p.clinicians.length + p.capacity.length + p.credentials.length > 0;
 
+  // Cover: what is read from a scheme's or insurer's own list comes first; hospital-supplied rows follow.
+  const checkedPayers = p.payers.filter((y) => y.status === CHECKED);
+  const suppliedPayers = p.payers.filter((y) => y.status !== CHECKED);
+  const currentPayers = p.payers.filter((y) => y.status === CHECKED && y.isCurrent);
+  const schemesHere = currentPayers.filter((y) => y.payerKind === "government_scheme");
+  const cashlessHere = currentPayers.filter((y) => y.payerKind !== "government_scheme" && y.mode === "cashless");
+  const rateScheme = Object.values(SCHEMES).find((sc) => sc.hasRateList && currentPayers.some((y) => y.payerCode === sc.code)) ?? null;
+  const hasCover = p.payers.length + p.prices.length > 0;
+  const accreditation = p.credentials.find((c) => c.category === "hospital_accreditation") ?? null;
+  const deptChecked = departments.filter((d) => d.status === CHECKED).length;
+  const uniq = (xs: string[]) => [...new Set(xs)];
+
+  // The facts people come for, at the top of the page. A cell appears only when we hold the fact.
+  const glance: { label: string; value: string; note: string; checked?: boolean }[] = [
+    ...(b.hasEmergency === "yes" || b.hasEmergency === "no"
+      ? [
+          {
+            label: "Emergency department",
+            value: b.hasEmergency === "yes" ? (b.emergency24h === "yes" ? "Yes, 24 hours" : "Yes") : "No",
+            note: b.emergencyCheckedAt
+              ? `${b.emergencyIsCurrent ? "Confirmed" : "Recheck overdue, last confirmed"} ${formatDate(b.emergencyCheckedAt)}`
+              : "Call to confirm",
+          },
+        ]
+      : []),
+    ...(accreditation
+      ? [
+          {
+            label: "Accreditation",
+            // "National Accreditation Board for Hospitals & Healthcare Providers (NABH)" reads as "NABH" in a small cell.
+            value: /\(([A-Z][A-Za-z-]{1,11})\)\s*$/.exec(accreditation.issuer)?.[1] ?? accreditation.issuer,
+            note: accreditation.expiresOn
+              ? `Valid until ${formatDate(accreditation.expiresOn)}`
+              : (accreditation.level ?? "Current on the register"),
+            checked: true,
+          },
+        ]
+      : []),
+    ...(schemesHere.length
+      ? [
+          {
+            label: schemesHere.length === 1 ? "Government scheme" : "Government schemes",
+            value: names(uniq(schemesHere.map((y) => y.payerName))),
+            note: `Checked ${dateRange(schemesHere) ?? "against the scheme’s list"}`,
+            checked: true,
+          },
+        ]
+      : []),
+    ...(cashlessHere.length
+      ? [
+          {
+            label: "Cashless insurers",
+            value: cashlessHere.length <= 2 ? names(uniq(cashlessHere.map((y) => y.payerName))) : `${cashlessHere.length} on file`,
+            note: `Checked ${dateRange(cashlessHere) ?? "against the insurer’s list"}`,
+            checked: true,
+          },
+        ]
+      : []),
+    ...(departments.length
+      ? [
+          {
+            label: "Departments",
+            value: `${departments.length} listed`,
+            note: `${deptChecked} checked · ${departments.length - deptChecked} hospital supplied`,
+          },
+        ]
+      : []),
+  ];
+
+  // Several records can share a name and a date (four pages of one hospital website, read the same day).
+  // They read as one line here, so show the line once; the first record's link is kept.
+  const sources = p.sources.filter((src, i, all) => all.findIndex((o) => o.name === src.name && o.observedAt === src.observedAt) === i);
+
   // PRO-01: empty optional sections and their anchors are omitted.
   const anchors = [
-    ["overview", "Overview"],
-    ...(hasServices ? [["services", "Services"]] : []),
-    ["reviews", "Patient reviews"],
-    ["visit", "Visitor information"],
+    ...(hasCover ? [["cover", "Cover and costs"]] : []),
+    ...(hasServices ? [["services", "Departments and services"]] : []),
+    ...(rating ? [["reviews", "Patient reviews"]] : []),
+    ["visit", "Visiting"],
+    ["sources", "Sources"],
   ];
 
   return (
@@ -182,13 +320,29 @@ export default async function BranchPage(props: Props) {
                     </span>
                     <span className="meta">{VISIT_LABEL}</span>
                   </a>
-                ) : (
-                  <span className="meta text-base">No patient reviews here yet</span>
-                )}
+                ) : null}
                 {b.lastCheckedAt ? <span className="meta">Listing last checked {formatDate(b.lastCheckedAt)}</span> : null}
               </p>
             </div>
           </header>
+          {glance.length >= 2 ? (
+            <div className="mt-6 overflow-hidden rounded-(--radius-card) border border-line bg-surface">
+              <dl className="-mr-px -mb-px flex flex-wrap">
+                {glance.map((g) => (
+                  <div key={g.label} className="min-w-44 flex-1 border-r border-b border-line px-4 py-3.5">
+                    <dt className="meta">{g.label}</dt>
+                    <dd className="mt-0.5">
+                      <span className="block text-lg leading-snug font-semibold [overflow-wrap:anywhere]">{g.value}</span>
+                      <span className={`block text-sm ${g.checked ? "text-teal-dark" : "text-muted"}`}>
+                        {g.checked ? <span aria-hidden="true">✓ </span> : null}
+                        {g.note}
+                      </span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ) : null}
         </div>
         <nav aria-label="On this page" className="wrap overflow-x-auto">
           <ul className="flex gap-1 whitespace-nowrap">
@@ -235,15 +389,24 @@ export default async function BranchPage(props: Props) {
               <div>
                 <dt className="font-semibold">Address</dt>
                 <dd>
-                  {[b.addressLine1, b.addressLine2, b.locality?.name, b.settlement.name, b.state.name].filter(Boolean).join(", ")}
+                  {[b.addressLine1, b.addressLine2, b.locality?.name, b.settlement.name, b.district ? `${b.district.name} district` : null, b.state.name]
+                    .filter(Boolean)
+                    .join(", ")}
                   {b.pincode ? ` ${b.pincode}` : ""}
+                  {b.landmark ? <span className="meta block">Landmark: {b.landmark}</span> : null}
                 </dd>
               </div>
               <div>
                 <dt className="font-semibold">Emergency department</dt>
                 <dd>
                   {b.hasEmergency === "yes" ? `Yes${b.emergency24h === "yes" ? ", open 24 hours" : ""}` : b.hasEmergency === "no" ? "No" : "Contact hospital to confirm"}
-                  {b.hasEmergency === "yes" && b.emergencyCheckedAt ? <span className="meta block">Last confirmed {formatDate(b.emergencyCheckedAt)}</span> : null}
+                  {/* PRO-03: emergency is its own fact; "24-hour" appears only with branch-specific evidence. */}
+                  {b.hasEmergency === "yes" ? (
+                    <span className="meta block">
+                      {b.emergencyCheckedAt ? `Last confirmed ${formatDate(b.emergencyCheckedAt)}. ` : ""}
+                      {b.emergencyIsCurrent ? "Call to confirm before travelling." : "This is overdue for a recheck: call the hospital to confirm."}
+                    </span>
+                  ) : null}
                 </dd>
               </div>
             </dl>
@@ -257,81 +420,155 @@ export default async function BranchPage(props: Props) {
         </aside>
 
         <div className="min-w-0 lg:order-1">
-      <Section id="overview" title="Overview">
-        {b.overview ? <p className="max-w-3xl">{b.overview}</p> : null}
-        <dl className={`grid gap-4 sm:grid-cols-2 ${b.overview ? "mt-5" : ""}`}>
-          <div>
-            <dt className="font-semibold">Emergency department</dt>
-            <dd>
-              {/* PRO-03: emergency is its own fact; "24-hour" appears only with branch-specific evidence. */}
-              {b.hasEmergency === "yes" ? (
-                <>
-                  Yes{b.emergency24h === "yes" ? ", open 24 hours" : ""}
-                  <span className="meta block">
-                    {b.emergencyCheckedAt ? `Last confirmed ${formatDate(b.emergencyCheckedAt)}. ` : ""}
-                    {b.emergencyIsCurrent ? "Call to confirm before travelling." : "This is overdue for a recheck: call the hospital to confirm."}
-                  </span>
-                </>
-              ) : b.hasEmergency === "no" ? (
-                "No emergency department at this branch"
-              ) : (
-                "Contact hospital to confirm"
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-semibold">Address</dt>
-            <dd>
-              {[b.addressLine1, b.addressLine2, b.locality?.name, b.settlement.name, b.district ? `${b.district.name} district` : null, b.state.name]
-                .filter(Boolean)
-                .join(", ")}
-              {b.pincode ? ` ${b.pincode}` : ""}
-              {b.landmark ? <span className="meta block">Landmark: {b.landmark}</span> : null}
-            </dd>
-          </div>
-        </dl>
-        {p.hasConflicts ? (
-          <p className="meta mt-4">Sources disagree on at least one detail of this branch. We are rechecking it and show only what is confirmed.</p>
-        ) : null}
-      </Section>
-
-      {hasServices ? (
-        <Section id="services" title="Services and specialties">
-          {departments.length ? (
+      {hasCover ? (
+        <Section id="cover" title="Cover and costs">
+          {checkedPayers.length ? (
             <>
-              <h3 className="text-lg font-semibold">Departments</h3>
-              <ul className="mt-2 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                {departments.map((o) => (
-                  <li key={`${o.slug}-${o.careSetting}`}>
-                    <Link href={deptHref(o.slug)} className="link font-medium">
-                      {o.name}
-                    </Link>
-                    {o.plainLabel ? <span className="meta"> ({o.plainLabel})</span> : null}
-                    {o.careSetting !== "unspecified" ? <span className="meta"> · {titleCaseEnum(o.careSetting)}</span> : null}
-                    <div>
-                      <TrustLabel status={o.status} checkedAt={o.lastCheckedAt} />
-                    </div>
+              <p className="max-w-3xl">This branch is on the scheme’s or insurer’s own published list, read on the date shown.</p>
+              <div className="mt-4 overflow-x-auto rounded-xl border border-line">
+                <table className="w-full min-w-[34rem] text-left">
+                  <thead>
+                    <tr className="bg-canvas text-sm">
+                      <th scope="col" className="px-4 py-2.5 font-semibold">
+                        Scheme or insurer
+                      </th>
+                      <th scope="col" className="px-4 py-2.5 font-semibold">
+                        Arrangement
+                      </th>
+                      <th scope="col" className="px-4 py-2.5 font-semibold">
+                        Source and date
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {checkedPayers.map((y) => (
+                      <tr key={`${y.payerCode}-${y.plan ?? ""}-${y.mode}`} className="border-t border-line align-top">
+                        <th scope="row" className="px-4 py-3 font-semibold">
+                          {y.payerName}
+                          {y.plan ? <span className="font-normal"> ({y.plan})</span> : null}
+                        </th>
+                        <td className="px-4 py-3">
+                          {titleCaseEnum(y.mode)}
+                          {y.expiresOn ? <span className="meta block">Valid until {formatDate(y.expiresOn)}</span> : null}
+                        </td>
+                        <td className="px-4 py-3">
+                          <TrustLabel status={y.status} checkedAt={y.lastCheckedAt} />
+                          {!y.isCurrent ? <span className="meta block">Overdue for a recheck</span> : null}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {rateScheme ? (
+                <p className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-xl bg-teal-tint px-4 py-3">
+                  <span>
+                    <span className="font-semibold">{rateScheme.name} package rates</span> are what the scheme pays for a treatment or test. They are not
+                    this hospital’s own tariff.
+                  </span>
+                  <Link href={urls.treatmentPrices()} className="link inline-flex min-h-11 items-center gap-1 font-semibold">
+                    See the rate list <ChevronIcon />
+                  </Link>
+                </p>
+              ) : null}
+            </>
+          ) : null}
+          {suppliedPayers.length ? (
+            <>
+              <h3 className={`text-lg font-semibold ${checkedPayers.length ? "mt-6" : ""}`}>Listed by the hospital</h3>
+              <p className="meta mt-1 max-w-3xl">
+                The hospital names these insurers, administrators and schemes. We have not confirmed them against each one’s own list.
+              </p>
+              <div className="mt-3">
+                <LabelledGroups
+                  items={suppliedPayers}
+                  render={(y, checked) => (
+                    <li key={`${y.payerCode}-${y.plan ?? ""}-${y.mode}`} className={`${PILL} ${pillTone(checked)}`}>
+                      <span className="font-medium">{y.payerName}</span>
+                      {y.plan ? <span className="meta">{y.plan}</span> : null}
+                      {y.mode !== "listed_by_hospital" ? <span className="meta">{titleCaseEnum(y.mode)}</span> : null}
+                      {!y.isCurrent ? <span className="meta">· overdue for a recheck</span> : null}
+                    </li>
+                  )}
+                />
+              </div>
+            </>
+          ) : null}
+          {p.payers.length ? (
+            <p className="meta mt-4">
+              Eligibility depends on the patient, the plan and the procedure. Confirm with the hospital’s insurance desk and your insurer.
+            </p>
+          ) : null}
+          {p.prices.length ? (
+            <>
+              <h3 className={`text-lg font-semibold ${p.payers.length ? "mt-6" : ""}`}>Indicative charges</h3>
+              <ul className="mt-2 space-y-3">
+                {p.prices.map((c) => (
+                  <li key={c.label}>
+                    <span className="font-medium">{c.label}: </span>
+                    {c.minPaise !== null && c.maxPaise !== null && c.maxPaise !== c.minPaise
+                      ? `${rupees(c.minPaise)}–${rupees(c.maxPaise)}`
+                      : rupees((c.minPaise ?? c.maxPaise)!)}
+                    <span className="meta block">
+                      {c.context ? `${c.context} · ` : ""}as published on {formatDate(c.sourceDate)}
+                    </span>
                   </li>
                 ))}
               </ul>
+              <p className="meta mt-2">Indicative figures only. This is not a quote; ask the billing desk for current charges.</p>
+            </>
+          ) : null}
+        </Section>
+      ) : null}
+
+      {b.overview || p.hasConflicts ? (
+        <Section id="overview" title="Overview">
+          {b.overview ? <p className="max-w-3xl">{b.overview}</p> : null}
+          {p.hasConflicts ? (
+            <p className={`meta ${b.overview ? "mt-4" : ""}`}>
+              Sources disagree on at least one detail of this branch. We are rechecking it and show only what is confirmed.
+            </p>
+          ) : null}
+        </Section>
+      ) : null}
+
+      {hasServices ? (
+        <Section id="services" title="Departments and services">
+          {departments.length ? (
+            <>
+              <h3 className="text-lg font-semibold">Departments</h3>
+              <div className="mt-3">
+                <LabelledGroups
+                  items={departments}
+                  render={(o, checked) => (
+                    <li key={`${o.slug}-${o.careSetting}`}>
+                      <Link href={deptHref(o.slug)} className={`${PILL} ${pillTone(checked)} no-underline hover:border-teal hover:underline`}>
+                        <span className="font-medium">{o.name}</span>
+                        {o.plainLabel ? <span className="meta">{o.plainLabel}</span> : null}
+                        {o.careSetting !== "unspecified" ? <span className="meta">· {titleCaseEnum(o.careSetting)}</span> : null}
+                      </Link>
+                    </li>
+                  )}
+                />
+              </div>
               <p className="meta mt-3">A department listing does not confirm that a particular procedure is offered. Check the services below or ask the hospital.</p>
             </>
           ) : null}
           {services.length ? (
             <>
-              <h3 className={`text-lg font-semibold ${departments.length ? "mt-6" : ""}`}>Services, diagnostics and support</h3>
-              <ul className="mt-2 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                {services.map((o) => (
-                  <li key={`${o.slug}-${o.careSetting}`}>
-                    <span className="font-medium">{o.name}</span>
-                    {o.availability !== "unknown" ? <span className="meta"> · {titleCaseEnum(o.availability)}</span> : null}
-                    {o.appointmentNote ? <span className="meta block">{o.appointmentNote}</span> : null}
-                    <div>
-                      <TrustLabel status={o.status} checkedAt={o.lastCheckedAt} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <h3 className={`text-lg font-semibold ${departments.length ? "mt-8" : ""}`}>Services, diagnostics and support</h3>
+              <div className="mt-3">
+                <LabelledGroups
+                  items={services}
+                  render={(o, checked) => (
+                    <li key={`${o.slug}-${o.careSetting}`} className={`${PILL} ${pillTone(checked)}`}>
+                      <span className="font-medium">{o.name}</span>
+                      {o.availability !== "unknown" ? <span className="meta">{titleCaseEnum(o.availability)}</span> : null}
+                      {o.appointmentNote ? <span className="meta">· {o.appointmentNote}</span> : null}
+                    </li>
+                  )}
+                />
+              </div>
             </>
           ) : null}
         </Section>
@@ -398,6 +635,7 @@ export default async function BranchPage(props: Props) {
         </Section>
       ) : null}
 
+      {rating ? (
       <Section id="reviews" title="Patient experiences">
         {rating ? (
           <div className="grid gap-6 md:grid-cols-[240px_1fr]">
@@ -480,6 +718,7 @@ export default async function BranchPage(props: Props) {
           </div>
         ) : null}
       </Section>
+      ) : null}
 
       <Section id="visit" title="Planning a visit">
         <div className="grid gap-8 md:grid-cols-2">
@@ -553,51 +792,39 @@ export default async function BranchPage(props: Props) {
             </div>
           ) : null}
 
-          {p.payers.length ? (
-            <div>
-              <h3 className="text-lg font-semibold">Insurance and schemes</h3>
-              <ul className="mt-2 space-y-3">
-                {p.payers.map((y) => (
-                  <li key={`${y.payerName}-${y.mode}`}>
-                    <span className="font-medium">{y.payerName}</span>
-                    {y.plan ? ` (${y.plan})` : ""} <span className="meta">· {titleCaseEnum(y.mode)}</span>
-                    <div>
-                      <TrustLabel status={y.status} checkedAt={y.lastCheckedAt} />
-                      {!y.isCurrent ? <span className="meta"> · overdue for a recheck</span> : null}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <p className="meta mt-2">Eligibility depends on the patient, the plan and the procedure. Confirm with the hospital’s insurance desk and your insurer.</p>
-            </div>
-          ) : null}
-
-          {p.prices.length ? (
-            <div>
-              <h3 className="text-lg font-semibold">Indicative charges</h3>
-              <ul className="mt-2 space-y-3">
-                {p.prices.map((c) => (
-                  <li key={c.label}>
-                    <span className="font-medium">{c.label}: </span>
-                    {c.minPaise !== null && c.maxPaise !== null && c.maxPaise !== c.minPaise
-                      ? `${rupees(c.minPaise)}–${rupees(c.maxPaise)}`
-                      : rupees((c.minPaise ?? c.maxPaise)!)}
-                    <span className="meta block">
-                      {c.context ? `${c.context} · ` : ""}as published on {formatDate(c.sourceDate)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="meta mt-2">Indicative figures only. This is not a quote; ask the billing desk for current charges.</p>
-            </div>
-          ) : null}
         </div>
       </Section>
 
+      {!rating ? (
+        <Section id="reviews" title="Patient reviews">
+          <p className="max-w-3xl">
+            No patient reviews are published for this branch yet. Review submission opens with the verified-review release, and ratings from other
+            sites are never mixed into ours.{" "}
+            <Link href="/how-reviews-work" className="link">
+              How reviews work
+            </Link>
+            .
+          </p>
+          {p.sourceLinks.length ? (
+            <ul className="mt-2 flex flex-wrap gap-x-6">
+              {p.sourceLinks.map((l) => (
+                <li key={l.code}>
+                  <a href={l.url} rel="noopener nofollow" className="link inline-flex min-h-11 items-center">
+                    Reviews on {l.provider}
+                    <span className="sr-only"> (external site)</span>
+                    <span aria-hidden="true"> ↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </Section>
+      ) : null}
+
       <Section id="sources" title="Sources and corrections">
-        {p.sources.length ? (
+        {sources.length ? (
           <ul className="space-y-2">
-            {p.sources.map((s) => (
+            {sources.map((s) => (
               <li key={`${s.name}-${s.observedAt}`}>
                 {s.url ? (
                   <a href={s.url} rel="noopener nofollow" className="link">

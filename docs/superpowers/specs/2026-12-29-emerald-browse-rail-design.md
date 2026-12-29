@@ -55,7 +55,33 @@ the scheme and price pages were lists of inline links.
 - Counts always use the same test as the list they link to (published branches; payers
   read from their own register inside the refresh window; one row per price-list item).
 
-## Left to a later change
+## Second change, same day: profile, listing card, home-screen icon
 
-Profile: cover and costs first, departments grouped by source label. Listing card:
-drop the empty reviews panel until reviews exist. apple-icon.png still has the old teal.
+Asked for by the owner after seeing the first build.
+
+- **Profile** (`src/app/hospital/[slug]/page.tsx`):
+  - A facts strip under the name: emergency department, accreditation, government schemes,
+    cashless insurers, departments. A cell appears only when we hold the fact; the strip
+    needs at least two.
+  - "Cover and costs" is the first section. Payers read from a scheme's or insurer's own list
+    are a table (arrangement, validity, source and date); a CGHS branch links to the rate list.
+    Payers the hospital lists itself sit below, grouped under their label. Indicative charges
+    moved here from "Planning a visit".
+  - Departments and services are grouped under their trust label, shown once with the date
+    (or date span), instead of one label per row. Groups over 14 collapse the rest behind
+    "Show more" (a `<details>`, so the links stay in the page).
+  - "Overview" renders only when there is overview text or a source conflict; the address
+    detail and emergency note it carried are in the contact panel.
+  - With no reviews, the reviews section is a short note after "Planning a visit" and leaves
+    the page navigation. With reviews it is unchanged.
+  - Sources that read as the same line (same name and date) are listed once. This also removes
+    a React duplicate-key error the old list raised.
+  - `Payer` gains `payerCode` (`src/lib/queries/profile.ts`).
+- **Listing card** (`src/components/branch-card.tsx`): the "No patient reviews yet" line is gone;
+  without a rating or an outside review link the right column is actions only.
+- **`apple-icon.png`**: recoloured to night and mint, same shape.
+
+## Still open
+
+Insurer list pages. Schemes and cashless on the listing card (the card query does not carry payers).
+Registry IDs (ROHINI, ABDM) on the profile: the profile query does not expose them.

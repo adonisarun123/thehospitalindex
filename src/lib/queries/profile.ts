@@ -117,6 +117,7 @@ export type Price = Sourced & {
 };
 export type Payer = Sourced & {
   payerKind: string;
+  payerCode: string;
   payerName: string;
   plan: string | null;
   mode: string;
@@ -201,7 +202,7 @@ export async function getBranchProfile(branchId: string): Promise<BranchProfile>
           and (p.effective_to is null or p.effective_to >= current_date)
         order by p.label`),
       many<Payer>(sql`
-        select p.payer_kind as "payerKind", p.payer_name as "payerName", p.plan, p.mode,
+        select p.payer_kind as "payerKind", p.payer_code as "payerCode", p.payer_name as "payerName", p.plan, p.mode,
           p.expires_on::text as "expiresOn",
           coalesce(p.last_checked_at > now() - make_interval(days => ${POLICY.refreshDays.payers}), false) as "isCurrent",
           p.status, p.last_checked_at as "lastCheckedAt", ${SRC}
