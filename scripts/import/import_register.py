@@ -152,7 +152,40 @@ def load_cghs(d: Path) -> list[Rec]:
     return list(out.values())
 
 
+def insurer_loader(code: str, label: str):
+    """Loader for an insurer's network list parsed by scripts/sources/parse_insurer_lists.py."""
+    def load(d: Path) -> list[Rec]:
+        out = []
+        with open(d / f"insurer_{code}.csv", encoding="utf-8", newline="") as fh:
+            for x in csv.DictReader(fh):
+                out.append(Rec(key=x["rohini_id"], name=x["name"], state=x["state"], city=x["city"], address=x["address"],
+                               pin=x["pin"], phone=e164_in(x.get("phone")), ident=("rohini", x["rohini_id"]),
+                               reference=f"{label}, ROHINI ID {x['rohini_id']}"))
+        return out
+    return load
+
+
+# An insurer's list says who is in its cashless network, and nothing else we rely on: it is not taken as
+# proof a hospital is operating, it never creates a branch or sets a place, and its phone number is used
+# only to confirm a number already on file (two sources agreeing), never added on its own.
+INSURER_POLICY = {"payer_mode": "cashless", "operating_evidence": False, "add_phone": False, "set_geo": False,
+                  "create": False, "speciality_map": {}, "contact_label": None}
+
 REGISTERS = {
+    "iffco-tokio": {
+        "loader": insurer_loader("iffco-tokio", "IFFCO Tokio network hospital list"),
+        "source": ("editor_verified_public", "IFFCO Tokio network hospital list (iffcotokio.co.in)",
+                   "https://www.iffcotokio.co.in/", "Insurer's published network list (iffcotokio.co.in)", None),
+        "payer": ("insurer", "iffco-tokio", "IFFCO Tokio General Insurance"),
+        **INSURER_POLICY,
+    },
+    "manipalcigna": {
+        "loader": insurer_loader("manipalcigna", "ManipalCigna network hospital list"),
+        "source": ("editor_verified_public", "ManipalCigna network hospital list (manipalcigna.com)",
+                   "https://www.manipalcigna.com/", "Insurer's published network list (manipalcigna.com)", None),
+        "payer": ("insurer", "manipalcigna", "ManipalCigna Health Insurance"),
+        **INSURER_POLICY,
+    },
     "cghs": {
         "loader": load_cghs,
         "source": ("authority_register", "CGHS empanelled healthcare organisations (cghs.mohfw.gov.in)",
@@ -231,7 +264,8 @@ def judge(r: Rec, rt: list[str], b: dict) -> tuple[str, float] | None:
             return None
     if r.pin and b["pin"] == r.pin and s >= 0.85 and c >= 0.8:
         return ("name+pin", 0.4 + s)
-    if s >= 0.92 and c >= 0.9 and norm(r.city) in b["places"]:
+    # Same name in the same town, unless both sides give a PIN and the PINs differ (another site of that name).
+    if s >= 0.92 and c >= 0.9 and norm(r.city) in b["places"] and not (r.pin and b["pin"] and r.pin != b["pin"]):
         return ("name+town", s)
     return None
 
@@ -304,6 +338,7 @@ def main() -> None:
     recs: list[Rec] = reg["loader"](args.dir)
     kind, src_name, src_url, rights, licence = reg["source"]
     payer_kind, payer_code, payer_name = reg["payer"]
+    payer_mode = reg.get("payer_mode", "government_empanelment")
     src_id = uid("src", "register", args.register)
     now = datetime.now(timezone.utc)
     today = date.today()
@@ -430,10 +465,10 @@ def main() -> None:
                 matched[b["id"]] = (r, rule)
                 counts[f"matched:{rule}"] += 1
                 report.append((r.key, r.name, r.city, r.state, "matched", rule, f"{score:.2f}", b["id"], b["name"]))
-            elif maybe is not None:
+            elif maybe is not None and reg.get("create", True):
                 counts["review_possible_duplicate"] += 1
                 report.append((r.key, r.name, r.city, r.state, "review_possible_duplicate", "", "", maybe["id"], maybe["name"]))
-            elif args.no_create or (not (decided and decided[0] == "new")
+            elif args.no_create or not reg.get("create", True) or (not (decided and decided[0] == "new")
                                     and (not HOSPITAL_BY_NAME.search(r.name) or NOT_CREATED.search(r.name))):
                 counts["unmatched_not_created"] += 1
                 report.append((r.key, r.name, r.city, r.state, "unmatched_not_created", "", "", "", ""))
@@ -490,22 +525,22 @@ def main() -> None:
             row = (payer_rows[bid],) if bid in payer_rows else None
             vals = (r.plan, r.valid_from, r.valid_to, src_id, now)
             if row:
-                cur.execute("""update branch_payer set mode = 'government_empanelment', status = 'checked_against_source', plan = %s,
+                cur.execute("""update branch_payer set mode = %s, status = 'checked_against_source', plan = %s,
                                       effective_from = %s, expires_on = %s, source_record_id = %s, last_checked_at = %s, updated_at = now()
-                               where id = %s""", (*vals, row[0]))
+                               where id = %s""", (payer_mode, *vals, row[0]))
                 counts["payer_confirmed"] += 1
             else:
                 cur.execute("""insert into branch_payer (id, branch_id, payer_kind, payer_code, payer_name, mode, status, plan,
                                                          effective_from, expires_on, source_record_id, last_checked_at)
-                               values (%s,%s,%s,%s,%s,'government_empanelment','checked_against_source',%s,%s,%s,%s,%s)""",
-                            (uid("payer", args.register, bid), bid, payer_kind, payer_code, payer_name, *vals))
+                               values (%s,%s,%s,%s,%s,%s,'checked_against_source',%s,%s,%s,%s,%s)""",
+                            (uid("payer", args.register, bid), bid, payer_kind, payer_code, payer_name, payer_mode, *vals))
                 counts["payer_added"] += 1
             ref = Jsonb({"reference": r.reference})
             cur.execute("""insert into field_assertion (id, branch_id, field_path, value, source_record_id, evidence_url, observed_at, effective_to, status)
                            values (%s,%s,%s,%s,%s,%s,%s,%s,'checked_against_source')
                            on conflict (id) do update set observed_at = excluded.observed_at, effective_to = excluded.effective_to""",
                         (uid("fa", args.register, "payer", bid), bid, f"payer.{payer_code}", ref, src_id, src_url, now, r.valid_to))
-            if current:
+            if current and reg.get("operating_evidence", True):
                 cur.execute("""insert into field_assertion (id, branch_id, field_path, value, source_record_id, evidence_url, observed_at, effective_to, status)
                                values (%s,%s,'identity.operating_status',%s,%s,%s,%s,%s,'checked_against_source')
                                on conflict (id) do update set observed_at = excluded.observed_at, effective_to = excluded.effective_to""",
@@ -517,21 +552,22 @@ def main() -> None:
                 if c and c[1] == "unverified":
                     cur.execute("update branch_contact set status = 'checked_against_source', last_checked_at = %s, updated_at = now() where id = %s", (now, c[0]))
                     counts["phone_corroborated"] += 1
-                elif not c:
+                elif not c and reg.get("add_phone", True):
                     cur.execute("""insert into branch_contact (id, branch_id, role, value, label, status, source_record_id, last_checked_at)
                                    values (%s,%s,'switchboard',%s,%s,'checked_against_source',%s,%s)""",
                                 (uid("contact", args.register, bid, r.phone), bid, r.phone, reg["contact_label"], src_id, now))
                     counts["phone_added"] += 1
-                cur.execute("""insert into field_assertion (id, branch_id, field_path, value, source_record_id, evidence_url, observed_at, status)
-                               values (%s,%s,'contact.switchboard',%s,%s,%s,%s,'checked_against_source')
-                               on conflict (id) do update set observed_at = excluded.observed_at""",
-                            (uid("fa", args.register, "contact", bid), bid, ref, src_id, src_url, now))
+                if c or reg.get("add_phone", True):
+                    cur.execute("""insert into field_assertion (id, branch_id, field_path, value, source_record_id, evidence_url, observed_at, status)
+                                   values (%s,%s,'contact.switchboard',%s,%s,%s,%s,'checked_against_source')
+                                   on conflict (id) do update set observed_at = excluded.observed_at""",
+                                (uid("fa", args.register, "contact", bid), bid, ref, src_id, src_url, now))
 
-            if b.get("lat") is None and r.lat is not None:
+            if reg.get("set_geo", True) and b.get("lat") is None and r.lat is not None:
                 cur.execute("update hospital_branch set lat = %s, lng = %s, coord_source_id = %s where id = %s and lat is null",
                             (r.lat, r.lng, src_id, bid))
                 counts["coordinates_added"] += 1
-            if state_id and b.get("settlement") is None:
+            if reg.get("set_geo", True) and state_id and b.get("settlement") is None:
                 t = town_of(state_id, r)
                 dist = districts.get((state_id, norm(r.city))) or districts.get((state_id, norm_alias(r.city)))
                 if t:
