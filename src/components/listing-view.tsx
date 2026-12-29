@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BranchCard } from "@/components/branch-card";
 import { Breadcrumbs, type Crumb } from "@/components/breadcrumbs";
+import { BrowseRail, type BrowseKey } from "@/components/browse-rail";
 import { Filters } from "@/components/filters";
 import { JsonLd } from "@/components/json-ld";
 import { Pagination } from "@/components/pagination";
@@ -23,6 +24,13 @@ export type ListingViewProps = {
   children?: React.ReactNode;
   top?: React.ReactNode;
 };
+
+/** Which browse-menu entry a listing belongs under, read from its URL: a scheme hub, search (none), or a place. */
+function browseKey(basePath: string): BrowseKey | undefined {
+  const scheme = /\/scheme\/([^/]+)$/.exec(basePath);
+  if (scheme) return `scheme:${scheme[1]}`;
+  return basePath.startsWith("/hospitals") ? "hospitals" : undefined;
+}
 
 export function ListingView(p: ListingViewProps) {
   const { listing } = p;
@@ -72,8 +80,10 @@ export function ListingView(p: ListingViewProps) {
 
       <div className="wrap">
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-        {/* §06: a filter rail on wide screens, a collapsible sheet below 1024px. */}
-        <aside aria-label="Filters">
+        {/* §06: the browse menu, then a filter rail on wide screens; both are collapsible sheets below 1024px. */}
+        <div className="grid content-start gap-4 lg:gap-6">
+        <BrowseRail current={browseKey(p.basePath)} dense />
+        <aside aria-label="Filters" className="lg:h-full">
           <details className="card p-4 lg:hidden">
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
               Filters{listing.chips.length ? ` (${listing.chips.length} active)` : ""}
@@ -87,6 +97,7 @@ export function ListingView(p: ListingViewProps) {
             <Filters idPrefix="rail" action={p.basePath} listing={listing} show={show} />
           </div>
         </aside>
+        </div>
 
         <section aria-labelledby="results-heading">
           <div className="flex flex-wrap items-baseline justify-between gap-2">

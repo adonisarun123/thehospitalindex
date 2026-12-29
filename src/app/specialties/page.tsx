@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BrowseLayout } from "@/components/browse-rail";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { listSpecialties } from "@/lib/queries/branches";
@@ -43,7 +44,7 @@ export default async function Specialties() {
           A branch appears under a specialty only when that department has been confirmed or supplied by the hospital.
         </p>
       </PageHeader>
-      <div className="wrap">
+      <BrowseLayout current="specialties">
       <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {specialties.map((s) => (
           <li key={s.id}>
@@ -57,7 +58,7 @@ export default async function Specialties() {
           </li>
         ))}
       </ul>
-      </div>
+      </BrowseLayout>
     </>
   );
 }

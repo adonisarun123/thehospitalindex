@@ -129,7 +129,7 @@ function Combobox({
         role="listbox"
         aria-label={`${label} suggestions`}
         hidden={!open}
-        className="card absolute top-full right-0 left-0 z-20 mt-1 max-h-80 overflow-auto py-1 shadow-(--shadow-lift)"
+        className="card absolute top-full right-0 left-0 z-20 mt-1 max-h-80 overflow-auto py-1 text-ink shadow-(--shadow-lift)"
       >
         {items.map((s, i) => {
           const header = s.group !== items[i - 1]?.group ? s.group : null;
@@ -165,10 +165,22 @@ function Combobox({
   );
 }
 
-export function SearchBox({ q, where, geo }: { q?: string; where?: string; geo?: string }) {
+/** `tone="night"` is the form on a dark brand surface (the home hero): a dark panel, white fields, a mint button. */
+export function SearchBox({ q, where, geo, tone = "light" }: { q?: string; where?: string; geo?: string; tone?: "light" | "night" }) {
   const [geoId, setGeoId] = useState(geo ?? "");
+  const night = tone === "night";
   return (
-    <form action="/search" method="get" role="search" aria-label="Find a hospital" className="card p-4 text-ink shadow-(--shadow-lift) sm:p-5">
+    <form
+      action="/search"
+      method="get"
+      role="search"
+      aria-label="Find a hospital"
+      className={
+        night
+          ? "rounded-(--radius-card) border border-night-line bg-night-panel p-4 text-white sm:p-5"
+          : "card p-4 text-ink shadow-(--shadow-lift) sm:p-5"
+      }
+    >
       <div className="flex flex-col gap-3 md:flex-row md:items-end">
         <Combobox
           name="q"
@@ -187,7 +199,7 @@ export function SearchBox({ q, where, geo }: { q?: string; where?: string; geo?:
           onPick={(s) => setGeoId(s?.id ?? "")}
         />
         {geoId ? <input type="hidden" name="geo" value={geoId} /> : null}
-        <button type="submit" className="btn-primary min-h-12 px-6 md:w-auto">
+        <button type="submit" className={`${night ? "btn-mint" : "btn-primary"} min-h-12 px-6 md:w-auto`}>
           <SearchIcon />
           Search
         </button>

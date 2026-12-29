@@ -1,19 +1,28 @@
 @import "tailwindcss";
 
-/* SRS §06 tokens. Contrast (computed, WCAG relative luminance):
-   ink on canvas 12.3:1 · muted on canvas 6.6:1 · white on teal 7.5:1 · error on surface 7.2:1 */
+/* SRS §06 tokens, emerald and mint (Dec 2026 redesign).
+   The teal-* names are kept so every existing utility re-skins together: "teal" is now the
+   emerald used for links and actions on light surfaces. night-* are the dark brand surfaces
+   (header, home hero, footer); mint is the accent on them.
+   Contrast (computed, WCAG relative luminance): ink on canvas 14.8:1 · muted on canvas 6.3:1 ·
+   white on teal 7.9:1 · teal on canvas 7.3:1 · mint on night 10.8:1 · night-muted on night 9.2:1 ·
+   night-muted on night-panel 7.8:1 · error on surface 7.2:1 */
 @theme {
-  --color-ink: #183347;
-  --color-ink-deep: #0f2433;
-  --color-teal: #075f59;
-  --color-teal-dark: #054843;
-  --color-teal-deep: #053f3b;
-  --color-teal-tint: #e3efed;
-  --color-mint: #9fe0d2;
-  --color-canvas: #f6f8f6;
+  --color-ink: #0b2622;
+  --color-ink-deep: #071f1c;
+  --color-teal: #0b5c4c;
+  --color-teal-dark: #084739;
+  --color-teal-deep: #071f1c;
+  --color-teal-tint: #e2f3ec;
+  --color-mint: #7ee0b8;
+  --color-night: #071f1c;
+  --color-night-panel: #0d2e29;
+  --color-night-line: #2c5f56;
+  --color-night-muted: #a8c4bd;
+  --color-canvas: #f4f7f5;
   --color-surface: #ffffff;
-  --color-muted: #475c64;
-  --color-line: #d5dedb;
+  --color-muted: #46605a;
+  --color-line: #d3dfda;
   --color-error: #9c3330;
   --color-error-tint: #f7e9e8;
   --color-amber-tint: #fbf1dc;
@@ -22,8 +31,8 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Noto Sans", "Segoe UI", sans-serif;
   --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --radius-card: 16px;
-  --shadow-card: 0 1px 2px rgb(24 51 71 / 0.05), 0 1px 1px rgb(24 51 71 / 0.03);
-  --shadow-lift: 0 10px 30px -12px rgb(15 36 51 / 0.28), 0 2px 6px rgb(15 36 51 / 0.06);
+  --shadow-card: 0 1px 2px rgb(11 38 34 / 0.05), 0 1px 1px rgb(11 38 34 / 0.03);
+  --shadow-lift: 0 10px 30px -12px rgb(7 31 28 / 0.28), 0 2px 6px rgb(7 31 28 / 0.06);
 }
 
 html {
@@ -39,6 +48,10 @@ body {
   outline: 3px solid var(--color-teal);
   outline-offset: 2px;
   border-radius: 4px;
+}
+/* On the dark brand surfaces the emerald focus ring would disappear. */
+.on-night :focus-visible {
+  outline-color: var(--color-mint);
 }
 a {
   text-underline-offset: 3px;
@@ -81,6 +94,13 @@ a {
 }
 @utility btn-quiet {
   @apply btn border border-line bg-surface text-ink hover:border-teal;
+}
+/* Buttons for the dark brand surfaces. */
+@utility btn-mint {
+  @apply btn bg-mint text-night hover:bg-white;
+}
+@utility btn-night {
+  @apply btn border border-night-line bg-night-panel text-white hover:border-mint;
 }
 @utility link {
   @apply text-teal underline hover:text-teal-dark;

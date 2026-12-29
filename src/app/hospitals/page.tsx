@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BrowseLayout } from "@/components/browse-rail";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { SearchBox } from "@/components/search-box";
@@ -42,7 +43,7 @@ export default async function CountryDirectory() {
       <PageHeader crumbs={[{ name: "Hospitals in India", href: urls.country() }]} title="Hospitals in India">
         <p className="mt-2 max-w-2xl text-muted">Pick a state or union territory, or search by city, locality or PIN.</p>
       </PageHeader>
-      <div className="wrap">
+      <BrowseLayout current="hospitals">
         <div className="mt-6 max-w-4xl">
           <SearchBox />
         </div>
@@ -51,7 +52,7 @@ export default async function CountryDirectory() {
           <h2 id={`${g.title}-h`} className="h-section">
             {g.title}
           </h2>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {g.items.map((s) => (
               <li key={s.id}>
                 <Link href={urls.state(s.slug)} className="card-link flex min-h-16 items-center justify-between gap-3 p-4 text-ink no-underline">
@@ -63,7 +64,7 @@ export default async function CountryDirectory() {
           </ul>
         </section>
       ))}
-      </div>
+      </BrowseLayout>
     </>
   );
 }

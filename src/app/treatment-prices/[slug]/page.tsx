@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BrowseLayout } from "@/components/browse-rail";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { getRate, relatedRates } from "@/lib/queries/schemes";
@@ -55,7 +56,7 @@ export default async function TreatmentPrice({ params }: Props) {
           CGHS code {rate.code} · {rate.speciality} · in force from {rate.effectiveFrom}
         </p>
       </PageHeader>
-      <div className="wrap">
+      <BrowseLayout current="prices">
         <div className="mt-6 max-w-3xl overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <caption className="meta pb-2 text-left">Semi-private ward rate, in rupees, by city tier and hospital category</caption>
@@ -131,7 +132,7 @@ export default async function TreatmentPrice({ params }: Props) {
             </ul>
           </nav>
         ) : null}
-      </div>
+      </BrowseLayout>
     </>
   );
 }

@@ -38,15 +38,15 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#075f59", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#071f1c", width: "device-width", initialScale: 1 };
 
 const FOOTER = [
   {
     title: "Find care",
     links: [
-      ["/hospitals", "Browse by state"],
+      ["/hospitals", "Hospitals by state"],
       ["/specialties", "Specialties"],
-      ["/schemes/cghs", "CGHS hospitals"],
+      ["/schemes", "Schemes and insurance"],
       ["/treatment-prices", "Treatment prices"],
       ["/search", "Search hospitals"],
       ["/blog", "Patient guides"],
@@ -99,11 +99,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main" className="flex-1">
           {children}
         </main>
-        <footer className="mt-16 bg-ink-deep text-white">
+        <footer className="on-night mt-16 bg-night text-white">
           <div className="wrap grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
               <p className="flex items-center gap-2">
-                <Mark className="text-mint" />
+                <Mark className="text-mint" cut="var(--color-night)" />
                 <span className="display text-lg font-bold">{SITE_NAME}</span>
               </p>
               <p className="mt-3 max-w-sm text-sm text-white/80">

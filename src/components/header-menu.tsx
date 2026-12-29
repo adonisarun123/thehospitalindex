@@ -41,7 +41,7 @@ export function HeaderMenu({ links }: { links: ReadonlyArray<readonly [href: str
 
   return (
     <details ref={ref} className="group relative lg:hidden">
-      <summary className="btn-quiet cursor-pointer list-none px-3 [&::-webkit-details-marker]:hidden" aria-label="Menu">
+      <summary className="btn-night cursor-pointer list-none px-3 [&::-webkit-details-marker]:hidden" aria-label="Menu">
         <MenuIcon />
       </summary>
       <nav aria-label="Menu" className="card absolute top-full right-0 mt-2 w-64 p-2 shadow-(--shadow-lift)">
