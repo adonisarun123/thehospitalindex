@@ -86,6 +86,8 @@ export type BranchCard = {
   state: string;
   stateSlug: string;
   serviceChips: { name: string; status: string }[];
+  /** Schemes and insurers read from their own list and inside the payer refresh window: the same test the payer filter applies. */
+  payers: { code: string; name: string; kind: string }[];
   /** Shown only while the fact is inside its DATA-03 refresh window; null means "not confirmed", never "no". */
   emergency: "yes" | "no" | null;
   /** A current hospital accreditation that an editor checked against its source. */
@@ -195,6 +197,13 @@ const CARD_COLS = sql`
       group by coalesce(v.name, s.name), o.status, s.sort_order
       order by s.sort_order nulls last, coalesce(v.name, s.name)
       limit ${POLICY.cardServiceChips}) x) as "serviceChips",
+  (select coalesce(json_agg(json_build_object('code', y.payer_code, 'name', y.payer_name, 'kind', y.payer_kind)
+            order by y.payer_kind, y.payer_name), '[]'::json) from (
+      select distinct p.payer_code, p.payer_name, p.payer_kind::text as payer_kind
+      from branch_payer p
+      where p.branch_id = b.id and p.status = 'checked_against_source'
+        and (p.expires_on is null or p.expires_on >= current_date)
+        and p.last_checked_at > now() - make_interval(days => ${POLICY.refreshDays.payers})) y) as payers,
   (select coalesce(json_agg(json_build_object('provider', p.name, 'code', p.code, 'url', l.url) order by p.name), '[]'::json)
      from branch_source_link l join external_provider p on p.id = l.provider_id
     where l.branch_id = b.id and l.match_status = 'confirmed_branch' and l.is_healthy and p.is_enabled) as "sourceLinks"`;

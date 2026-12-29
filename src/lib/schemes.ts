@@ -68,3 +68,54 @@ export const SCHEMES: Record<string, SchemeDef> = {
 export type Scheme = SchemeDef;
 
 export const getScheme = (slug: string): Scheme | null => (Object.hasOwn(SCHEMES, slug) ? SCHEMES[slug] : null);
+
+/**
+ * Insurers whose cashless network list is imported from the insurer's own published
+ * list (scripts/sources/parse_insurer_lists.py). The list adds the cashless-network
+ * fact only, under the same refresh window as the schemes. `code` is branch_payer.payer_code.
+ */
+type InsurerDef = {
+  code: string;
+  slug: string;
+  /** Short name for menus and chips. */
+  name: string;
+  longName: string;
+  registerName: string;
+  registerUrl: string;
+};
+
+export const INSURERS: Record<string, InsurerDef> = {
+  "iffco-tokio": {
+    code: "iffco-tokio",
+    slug: "iffco-tokio",
+    name: "IFFCO Tokio",
+    longName: "IFFCO Tokio General Insurance",
+    registerName: "IFFCO Tokio network hospital list",
+    registerUrl: "https://www.iffcotokio.co.in/",
+  },
+  manipalcigna: {
+    code: "manipalcigna",
+    slug: "manipalcigna",
+    name: "ManipalCigna",
+    longName: "ManipalCigna Health Insurance",
+    registerName: "ManipalCigna network hospital list",
+    registerUrl: "https://www.manipalcigna.com/",
+  },
+};
+
+export type Insurer = InsurerDef;
+
+export const getInsurer = (slug: string): Insurer | null => (Object.hasOwn(INSURERS, slug) ? INSURERS[slug] : null);
+
+/** Where a payer's own list page lives, when it has one. Used to link a payer name on profiles and cards. */
+export function payerPagePath(code: string): string | null {
+  const scheme = Object.values(SCHEMES).find((s) => s.code === code);
+  if (scheme) return `/schemes/${scheme.slug}`;
+  const insurer = Object.values(INSURERS).find((i) => i.code === code);
+  return insurer ? `/insurers/${insurer.slug}` : null;
+}
+
+/** The short name a payer goes by on a card: "CGHS", "IFFCO Tokio". Falls back to the name on file. */
+export function payerShortName(code: string, fallback: string): string {
+  return Object.values(SCHEMES).find((s) => s.code === code)?.name ?? Object.values(INSURERS).find((i) => i.code === code)?.name ?? fallback;
+}

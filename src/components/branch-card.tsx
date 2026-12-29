@@ -4,6 +4,7 @@ import type { BranchCard as Card } from "@/lib/queries/branches";
 import { formatDate } from "@/components/trust-label";
 import { displayRating } from "@/lib/gates";
 import { TRUST_LABEL, type PublicFactStatus } from "@/lib/policy";
+import { payerShortName } from "@/lib/schemes";
 import { titleCaseEnum } from "@/lib/text";
 import { urls } from "@/lib/urls";
 
@@ -27,6 +28,9 @@ export function InitialsTile({ name, size = "md" }: { name: string; size?: "md" 
   );
 }
 
+/** A card stays scannable: at most this many scheme and insurer chips; the profile lists them all. */
+const MAX_PAYER_CHIPS = 3;
+
 /** PRD-03 on a card: the same two tones as TrustLabel, with the status in words for screen readers. */
 function FactChip({ text, status }: { text: string; status: string }) {
   const checked = status === "checked_against_source";
@@ -45,7 +49,8 @@ function FactChip({ text, status }: { text: string; status: string }) {
 
 /**
  * CARD-01 order: linked branch name → locality and city → ownership/type →
- * sourced fact chips → native rating when the branch has one → View hospital.
+ * sourced fact chips (emergency, accreditation, schemes and cashless insurers, departments) →
+ * native rating when the branch has one → View hospital.
  * On wide screens the rating and actions sit in their own column so cards scan like a table.
  */
 export function BranchCard({ branch, headingLevel = "h2" }: { branch: Card; headingLevel?: "h2" | "h3" }) {
@@ -58,6 +63,11 @@ export function BranchCard({ branch, headingLevel = "h2" }: { branch: Card; head
     ...(branch.emergency === "yes" ? [{ name: "Emergency department", status: "checked_against_source" }] : []),
     ...(branch.emergency === "no" ? [{ name: "No emergency department", status: "checked_against_source" }] : []),
     ...(branch.accredited ? [{ name: "Current accreditation", status: "checked_against_source" }] : []),
+    // Cover read from the scheme's or insurer's own list: schemes by name, insurers as "Cashless: …".
+    ...branch.payers.slice(0, MAX_PAYER_CHIPS).map((y) => ({
+      name: y.kind === "government_scheme" ? payerShortName(y.code, y.name) : `Cashless: ${payerShortName(y.code, y.name)}`,
+      status: "checked_against_source",
+    })),
     ...branch.serviceChips,
   ];
   return (

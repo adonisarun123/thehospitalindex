@@ -25,10 +25,12 @@ export type ListingViewProps = {
   top?: React.ReactNode;
 };
 
-/** Which browse-menu entry a listing belongs under, read from its URL: a scheme hub, search (none), or a place. */
+/** Which browse-menu entry a listing belongs under, read from its URL: a scheme or insurer hub, search (none), or a place. */
 function browseKey(basePath: string): BrowseKey | undefined {
   const scheme = /\/scheme\/([^/]+)$/.exec(basePath);
   if (scheme) return `scheme:${scheme[1]}`;
+  const insurer = /\/insurer\/([^/]+)$/.exec(basePath);
+  if (insurer) return `insurer:${insurer[1]}`;
   return basePath.startsWith("/hospitals") ? "hospitals" : undefined;
 }
 

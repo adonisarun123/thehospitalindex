@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { posts } from "@/content/blog";
 import { browseCounts } from "@/lib/queries/browse";
-import { SCHEMES } from "@/lib/schemes";
+import { INSURERS, SCHEMES } from "@/lib/schemes";
 import { urls } from "@/lib/urls";
 
-/** Which entry is the page you are on: "hospitals", "specialties", "schemes", "scheme:<slug>", "prices". */
-export type BrowseKey = "hospitals" | "specialties" | "schemes" | "prices" | `scheme:${string}`;
+/** Which entry is the page you are on: "hospitals", "specialties", "schemes", "scheme:<slug>", "insurer:<slug>", "prices". */
+export type BrowseKey = "hospitals" | "specialties" | "schemes" | "prices" | `scheme:${string}` | `insurer:${string}`;
 
 type Item = { key?: BrowseKey; href: string; label: string; count?: number };
 
@@ -15,6 +15,9 @@ async function groups(): Promise<{ title: string; items: Item[] }[]> {
   const c = await browseCounts();
   const schemes = Object.values(SCHEMES)
     .map((s) => ({ s, count: c.payers[s.code]?.branches ?? 0 }))
+    .filter((x) => x.count > 0);
+  const insurers = Object.values(INSURERS)
+    .map((i) => ({ i, count: c.payers[i.code]?.branches ?? 0 }))
     .filter((x) => x.count > 0);
   const all: { title: string; items: Item[] }[] = [
     {
@@ -29,7 +32,8 @@ async function groups(): Promise<{ title: string; items: Item[] }[]> {
       title: "Schemes and insurance",
       items: [
         ...schemes.map(({ s, count }) => ({ key: `scheme:${s.slug}` as BrowseKey, href: urls.scheme(s.slug), label: s.name, count })),
-        { key: "schemes", href: "/schemes", label: "All schemes" },
+        ...insurers.map(({ i, count }) => ({ key: `insurer:${i.slug}` as BrowseKey, href: urls.insurer(i.slug), label: i.name, count })),
+        { key: "schemes", href: "/schemes", label: "Overview" },
       ],
     },
     {

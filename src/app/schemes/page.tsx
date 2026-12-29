@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { browseCounts } from "@/lib/queries/browse";
 import { abs, breadcrumbLd, webPageLd } from "@/lib/schema-org";
-import { SCHEMES } from "@/lib/schemes";
+import { INSURERS, SCHEMES } from "@/lib/schemes";
 import { urls } from "@/lib/urls";
 
 export const dynamic = "force-dynamic";
@@ -25,9 +25,10 @@ export const metadata: Metadata = {
 export default async function SchemesIndex() {
   const counts = await browseCounts();
   const schemes = Object.values(SCHEMES).map((s) => ({ s, c: counts.payers[s.code] }));
-  const insurers = Object.values(counts.payers)
-    .filter((p) => p.kind === "insurer")
-    .sort((a, b) => b.branches - a.branches);
+  const insurers = Object.values(INSURERS)
+    .map((i) => ({ i, c: counts.payers[i.code] }))
+    .filter((x) => (x.c?.branches ?? 0) > 0)
+    .sort((x, y) => (y.c?.branches ?? 0) - (x.c?.branches ?? 0));
   return (
     <>
       <JsonLd data={breadcrumbLd([{ name: "Home", href: "/" }, { name: TITLE, href: PATH }])} />
@@ -80,19 +81,25 @@ export default async function SchemesIndex() {
           </h2>
           {insurers.length ? (
             <>
-              <ul className="mt-4 border-t-2 border-ink">
-                {insurers.map((p) => (
-                  <li key={p.code} className="flex min-h-12 items-center justify-between gap-4 border-b border-line py-2">
-                    <span className="font-semibold">{p.name}</span>
-                    <span className="meta tabular-nums">
-                      {n(p.branches)} {p.branches === 1 ? "branch" : "branches"}
-                    </span>
+              <ul className="mt-4 grid gap-3 md:grid-cols-2">
+                {insurers.map(({ i, c }) => (
+                  <li key={i.slug}>
+                    <Link href={urls.insurer(i.slug)} className="card-link flex h-full flex-col p-5 text-ink no-underline">
+                      <span className="display text-xl font-bold">{i.name}</span>
+                      <span className="meta">{i.longName}</span>
+                      <span className="mt-3 font-semibold text-teal-dark">
+                        {n(c!.branches)} {c!.branches === 1 ? "branch" : "branches"} in {n(c!.towns)} {c!.towns === 1 ? "town" : "towns"}
+                      </span>
+                      <span className="mt-auto inline-flex items-center gap-1 pt-3 font-medium text-teal">
+                        Network hospitals by city <ChevronIcon />
+                      </span>
+                    </Link>
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 max-w-3xl">
-                Each of these branches shows the insurer on its own page as “Cashless, checked against source”. There is no list page by insurer
-                yet. Cashless approval still depends on your policy and the procedure, so confirm with the hospital’s insurance desk.
+              <p className="meta mt-3 max-w-3xl">
+                Read from each insurer’s own published network list. Cashless approval still depends on your policy and the procedure, so confirm
+                with the hospital’s insurance desk.
               </p>
             </>
           ) : (
