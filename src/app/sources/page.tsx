@@ -44,6 +44,15 @@ export default function Sources() {
           Government Open Data License – India. Facts found only in these directories are held back until a second source confirms them.
         </li>
         <li>
+          <strong>CGHS empanelled list</strong> (cghs.mohfw.gov.in): whether a branch is on the Central Government Health Scheme panel, its city
+          tier, the validity of the empanelment, the specialities it is empanelled for and the contact number listed with CGHS. A CGHS record is
+          attached to a branch only when the name and the location both agree.
+        </li>
+        <li>
+          <strong>CGHS rate list</strong>: the package rates notified by the Ministry of Health and Family Welfare on 3 October 2025, shown on
+          the <Link href="/treatment-prices" className="link">treatment prices</Link> pages. They are scheme rates, not a hospital’s own prices.
+        </li>
+        <li>
           <strong>Hospitals’ own websites</strong>: departments, services, beds, emergency information and the insurers a hospital lists. These are
           labelled “Hospital supplied”. Facts from a hospital group’s website that do not say which branch they apply to are not shown.
         </li>

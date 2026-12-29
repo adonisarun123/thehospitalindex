@@ -12,6 +12,10 @@ export const urls = {
   citySpecialty: (state: string, city: string, specialty: string) =>
     `/hospitals/${state}/${city}/specialty/${specialty}`,
   cityService: (state: string, city: string, service: string) => `/hospitals/${state}/${city}/service/${service}`,
+  cityScheme: (state: string, city: string, scheme: string) => `/hospitals/${state}/${city}/scheme/${scheme}`,
+  scheme: (scheme: string) => `/schemes/${scheme}`,
+  treatmentPrices: () => "/treatment-prices",
+  treatmentPrice: (slug: string) => `/treatment-prices/${slug}`,
   specialties: () => "/specialties",
   specialty: (specialty: string) => `/specialties/${specialty}`,
   branch: (slug: string, publicId: string) => `/hospital/${slug}-${publicId}`,

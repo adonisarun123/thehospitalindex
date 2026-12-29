@@ -1,4 +1,6 @@
 import { branchUrls, hubUrls } from "@/lib/queries/sitemap";
+import { schemeSitemap } from "@/lib/queries/schemes";
+import { SCHEMES } from "@/lib/schemes";
 import { lastModified, posts } from "@/content/blog";
 import { urlset } from "@/lib/sitemap-xml";
 
@@ -16,6 +18,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ shard: string 
       ...posts.map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.dateModified })),
     ]);
   if (shard === "hubs.xml") return urlset(await hubUrls());
+  if (shard === "schemes.xml") return urlset(await schemeSitemap(Object.values(SCHEMES)));
   const m = /^branches-([a-z0-9-]+)\.xml$/.exec(shard);
   if (m) {
     const urls = await branchUrls(m[1]);
