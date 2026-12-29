@@ -22,6 +22,9 @@ branches are only added to. Run `npx tsx scripts/recompute-derived.ts --publish`
 afterwards; the TypeScript gate decides what goes live.
 
 Every decision is written to <dir>/match_report_<register>.csv for review.
+Rows the matcher leaves open (ambiguous, possible duplicate) are settled by a
+person in db/data-fixes/register-decisions-<register>.csv: `match` (to the
+branch_id given), `new` (create a branch) or `skip`. That file is read on every run.
 Re-running is safe: ids are derived from the register key.
 
 Adding a register: write a loader that returns `Rec`s and add it to REGISTERS.
@@ -289,6 +292,15 @@ def main() -> None:
     if not url:
         sys.exit("Set DATABASE_URL_UNPOOLED (or DATABASE_URL).")
     reg = REGISTERS[args.register]
+    # A person's rulings on rows the matcher would not decide (see scripts/import/register_review.py).
+    decisions: dict[str, tuple[str, str]] = {}
+    dpath = Path(__file__).resolve().parents[2] / "db" / "data-fixes" / f"register-decisions-{args.register}.csv"
+    if dpath.exists():
+        with open(dpath, encoding="utf-8-sig", newline="") as fh:
+            for row in csv.DictReader(fh):
+                dec = (row.get("decision") or "").strip().lower()
+                if dec in ("match", "new", "skip"):
+                    decisions[row["register_key"].strip()] = (dec, (row.get("branch_id") or "").strip())
     recs: list[Rec] = reg["loader"](args.dir)
     kind, src_name, src_url, rights, licence = reg["source"]
     payer_kind, payer_code, payer_name = reg["payer"]
@@ -374,8 +386,17 @@ def main() -> None:
             rt = tokens(r.name)
             hit = None
             maybe = None
-            if r.ident and r.ident in idents and idents[r.ident] in branches:
+            decided = decisions.get(r.key)
+            if decided and decided[0] == "skip":
+                counts["decided:skip"] += 1
+                report.append((r.key, r.name, r.city, r.state, "decided_skip", "", "", "", ""))
+                continue
+            if decided and decided[0] == "match" and decided[1] in branches:
+                hit = (branches[decided[1]], "reviewed", 9.5)
+            elif r.ident and r.ident in idents and idents[r.ident] in branches:
                 hit = (branches[idents[r.ident]], "identifier", 9.0)
+            elif decided and decided[0] == "new":
+                pass   # a reviewer says no branch on file is this one: create it
             else:
                 passing = []
                 rset = set(rt)
@@ -412,7 +433,8 @@ def main() -> None:
             elif maybe is not None:
                 counts["review_possible_duplicate"] += 1
                 report.append((r.key, r.name, r.city, r.state, "review_possible_duplicate", "", "", maybe["id"], maybe["name"]))
-            elif args.no_create or not HOSPITAL_BY_NAME.search(r.name) or NOT_CREATED.search(r.name):
+            elif args.no_create or (not (decided and decided[0] == "new")
+                                    and (not HOSPITAL_BY_NAME.search(r.name) or NOT_CREATED.search(r.name))):
                 counts["unmatched_not_created"] += 1
                 report.append((r.key, r.name, r.city, r.state, "unmatched_not_created", "", "", "", ""))
             else:
