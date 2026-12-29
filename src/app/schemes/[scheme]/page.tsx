@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const total = cities.reduce((n, c) => n + c.published, 0);
   return {
     title: `${scheme.name} Empanelled Hospitals in India, by City`,
-    description: `${total} hospital branches on the current ${scheme.registerName} (${scheme.longName}) across ${cities.length} towns and cities, each with its empanelment validity and the date it was last checked.`,
+    description: `${total} hospital branches on the current ${scheme.registerName}${scheme.longName ? ` (${scheme.longName})` : ""} across ${cities.length} towns and cities, each with its empanelment validity and the date it was last checked.`,
     alternates: { canonical: abs(urls.scheme(scheme.slug)) },
     robots: { index: total >= POLICY.index.dataSummaryMinBranches, follow: true },
   };
@@ -46,8 +46,11 @@ export default async function SchemePage({ params }: Props) {
       />
       <PageHeader crumbs={[{ name: "Hospitals in India", href: urls.country() }, { name: scheme.name, href: path }]} title={title}>
         <p className="mt-2 max-w-3xl text-muted">
-          {scheme.name} is the {scheme.longName}, for {scheme.covers}. A branch is listed here only while it is on the scheme&apos;s own
-          current empanelment list; a hospital saying it accepts {scheme.name} is not enough.
+          {scheme.longName
+            ? `${scheme.name} is the ${scheme.longName}${scheme.covers ? `, for ${scheme.covers}` : ""}.`
+            : `${scheme.name} is a state government health scheme.`}{" "}
+          A branch is listed here only while it is on the published empanelment list; a hospital saying it accepts {scheme.name} is not
+          enough. {scheme.coverageNote}
         </p>
       </PageHeader>
       <div className="wrap">

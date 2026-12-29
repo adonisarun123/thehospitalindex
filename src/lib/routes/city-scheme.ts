@@ -34,7 +34,7 @@ export const citySchemeRoute = buildListingRoute<{ state: string; city: string; 
       heading: `${scheme.name} empanelled hospitals in ${city.name}`,
       title: `${scheme.name} Empanelled Hospitals in ${city.name}`,
       description: (total) =>
-        `${total} hospital ${total === 1 ? "branch" : "branches"} in ${city.name} on the current ${scheme.registerName} (${scheme.longName}), with the validity of each empanelment and the date it was last checked.`,
+        `${total} hospital ${total === 1 ? "branch" : "branches"} in ${city.name} on the current ${scheme.registerName}${scheme.longName ? ` (${scheme.longName})` : ""}, with the validity of each empanelment and the date it was last checked.`,
       crumbs: [
         { name: "Hospitals in India", href: urls.country() },
         { name: s.state.name, href: urls.state(s.state.slug) },

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Mark, MenuIcon, SearchIcon } from "@/components/icons";
+import { HeaderMenu } from "@/components/header-menu";
+import { Mark, SearchIcon } from "@/components/icons";
 import { SITE_NAME } from "@/lib/env";
 
 const NAV = [
@@ -10,7 +11,14 @@ const NAV = [
   ["/how-reviews-work", "How reviews work"],
 ] as const;
 
-/** UX-01: the wordmark leads home; search stays reachable on every screen. */
+/**
+ * UX-01: the wordmark leads home; search stays reachable on every screen.
+ *
+ * Widths: the wordmark (196px) and five nav links (666px unwrapped) leave no room
+ * for a 320px search field inside the 1216px content width, so the links used to
+ * be squeezed onto two lines. The nav now never shrinks or wraps; the search field
+ * takes what is left, and below 1280px it becomes an icon button.
+ */
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
@@ -20,11 +28,11 @@ export function SiteHeader() {
           <span className="display text-base font-bold whitespace-nowrap sm:text-lg">{SITE_NAME}</span>
         </Link>
 
-        <nav aria-label="Primary" className="ml-6 hidden lg:block">
+        <nav aria-label="Primary" className="ml-2 hidden shrink-0 lg:block xl:ml-4">
           <ul className="flex items-center gap-1">
             {NAV.map(([href, label]) => (
               <li key={href}>
-                <Link href={href} className="inline-flex min-h-11 items-center rounded-lg px-3 font-medium text-ink hover:bg-teal-tint hover:text-teal-dark">
+                <Link href={href} className="inline-flex min-h-11 items-center rounded-lg px-2.5 font-medium whitespace-nowrap text-ink hover:bg-teal-tint hover:text-teal-dark xl:px-3">
                   {label}
                 </Link>
               </li>
@@ -33,7 +41,7 @@ export function SiteHeader() {
         </nav>
 
         {/* A plain GET form: works without JavaScript and lands on the full search page. */}
-        <form action="/search" method="get" role="search" aria-label="Quick search" className="ml-auto hidden w-full max-w-xs md:block">
+        <form action="/search" method="get" role="search" aria-label="Quick search" className="ml-auto hidden min-w-0 flex-1 md:block md:max-w-xs lg:hidden xl:block">
           <label htmlFor="header-q" className="sr-only">
             Search hospitals, specialties or services
           </label>
@@ -43,25 +51,10 @@ export function SiteHeader() {
           </div>
         </form>
 
-        <Link href="/search" className="btn-quiet ml-auto px-3 md:hidden" aria-label="Search">
+        <Link href="/search" className="btn-quiet ml-auto shrink-0 px-3 md:hidden lg:inline-flex xl:hidden" aria-label="Search">
           <SearchIcon />
         </Link>
-        <details className="group relative lg:hidden">
-          <summary className="btn-quiet cursor-pointer list-none px-3 [&::-webkit-details-marker]:hidden" aria-label="Menu">
-            <MenuIcon />
-          </summary>
-          <nav aria-label="Menu" className="card absolute top-full right-0 mt-2 w-64 p-2 shadow-(--shadow-lift)">
-            <ul>
-              {NAV.map(([href, label]) => (
-                <li key={href}>
-                  <Link href={href} className="flex min-h-11 items-center rounded-lg px-3 font-medium text-ink hover:bg-teal-tint">
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </details>
+        <HeaderMenu links={NAV} />
       </div>
     </header>
   );

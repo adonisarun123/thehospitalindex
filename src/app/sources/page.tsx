@@ -53,6 +53,11 @@ export default function Sources() {
           the <Link href="/treatment-prices" className="link">treatment prices</Link> pages. They are scheme rates, not a hospital’s own prices.
         </li>
         <li>
+          <strong>State health agency lists</strong>: Haryana’s PM-JAY and CCHF empanelment lists, Punjab’s MMSY list and Meghalaya’s MHIS
+          list, each read from the agency’s own website. They give a hospital’s name and district only, so a record is attached to a branch
+          only when the name matches closely within that district. PM-JAY empanelment is shown for Haryana alone so far.
+        </li>
+        <li>
           <strong>Insurers’ published network lists</strong> (IFFCO Tokio, ManipalCigna): whether a branch is on the insurer’s cashless network
           list, matched on name and PIN code or town. A list tells us nothing else about a hospital, and networks change: confirm cashless
           cover with the insurer before admission.
