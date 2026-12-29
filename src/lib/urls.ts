@@ -1,6 +1,6 @@
 /**
  * URL contracts (SRS §03). Lowercase slugs, no trailing slash, and the
- * reserved segments `district`, `locality`, `specialty`, `service`.
+ * reserved segments `district`, `locality`, `specialty`, `service`, `scheme`, `insurer`.
  */
 export const urls = {
   home: () => "/",
@@ -14,6 +14,8 @@ export const urls = {
   cityService: (state: string, city: string, service: string) => `/hospitals/${state}/${city}/service/${service}`,
   cityScheme: (state: string, city: string, scheme: string) => `/hospitals/${state}/${city}/scheme/${scheme}`,
   scheme: (scheme: string) => `/schemes/${scheme}`,
+  cityInsurer: (state: string, city: string, insurer: string) => `/hospitals/${state}/${city}/insurer/${insurer}`,
+  insurer: (insurer: string) => `/insurers/${insurer}`,
   treatmentPrices: () => "/treatment-prices",
   treatmentPrice: (slug: string) => `/treatment-prices/${slug}`,
   specialties: () => "/specialties",

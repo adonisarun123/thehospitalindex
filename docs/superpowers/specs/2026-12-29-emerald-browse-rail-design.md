@@ -81,7 +81,25 @@ Asked for by the owner after seeing the first build.
   without a rating or an outside review link the right column is actions only.
 - **`apple-icon.png`**: recoloured to night and mint, same shape.
 
+## Third change, same day: insurer pages and cover on cards
+
+Asked for by the owner ("fix the still open ones").
+
+- **Insurer pages.** `INSURERS` in `src/lib/schemes.ts` (IFFCO Tokio, ManipalCigna) mirrors `SCHEMES`.
+  `/insurers/[insurer]` lists the towns with counts; `/hospitals/[state]/[city]/insurer/[insurer]`
+  is the city hub (`src/lib/routes/city-insurer.ts`, the city-scheme route with insurer wording).
+  Both use the payer test the scheme pages use (read from the insurer's own list, inside the
+  refresh window) and the same indexing thresholds. `insurer` joins the reserved URL segments.
+  They are in the `schemes.xml` sitemap shard, the browse menu and `/schemes`.
+  A new insurer needs its import register and one entry in `INSURERS`.
+- **Cover on the listing card.** The card query returns `payers` (same test). Up to three chips:
+  a scheme by its short name ("CGHS"), an insurer as "Cashless: IFFCO Tokio".
+- **Profile.** A register-checked payer's name links to its scheme or insurer page.
+- **Vercel.** `DATABASE_URL` (pooled) now targets Preview as well as Production, so branch previews
+  render data pages. Preview builds still run no migrations (`scripts/vercel-build.mjs` gates on
+  `VERCEL_ENV`), and `DATABASE_URL_UNPOOLED` stays Production-only.
+
 ## Still open
 
-Insurer list pages. Schemes and cashless on the listing card (the card query does not carry payers).
 Registry IDs (ROHINI, ABDM) on the profile: the profile query does not expose them.
+Insurer pages cover only the two insurers whose lists are imported.

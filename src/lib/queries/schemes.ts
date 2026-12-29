@@ -63,8 +63,11 @@ export function relatedRates(scheme: string, speciality: string, exceptSlug: str
 
 /* ───────────────────────── sitemap ───────────────────────── */
 
-/** Scheme pages, the city-scheme hubs that meet the data-summary threshold, and the rate pages. */
-export async function schemeSitemap(schemes: { code: string; slug: string }[]): Promise<{ path: string; lastmod: string | null }[]> {
+/** Scheme and insurer pages, their city hubs that meet the data-summary threshold, and the rate pages. */
+export async function schemeSitemap(
+  schemes: { code: string; slug: string }[],
+  insurers: { code: string; slug: string }[] = [],
+): Promise<{ path: string; lastmod: string | null }[]> {
   const out: { path: string; lastmod: string | null }[] = [];
   const min = POLICY.index.dataSummaryHubs ? POLICY.index.dataSummaryMinBranches : Number.MAX_SAFE_INTEGER;
   for (const s of schemes) {
@@ -72,6 +75,12 @@ export async function schemeSitemap(schemes: { code: string; slug: string }[]): 
     if (cities.some((c) => c.published > 0)) out.push({ path: `/schemes/${s.slug}`, lastmod: null });
     for (const c of cities)
       if (c.indexable >= min) out.push({ path: `/hospitals/${c.stateSlug}/${c.slug}/scheme/${s.slug}`, lastmod: null });
+  }
+  for (const i of insurers) {
+    const cities = await citiesForScheme(i.code);
+    if (cities.reduce((sum, c) => sum + c.published, 0) >= POLICY.index.dataSummaryMinBranches) out.push({ path: `/insurers/${i.slug}`, lastmod: null });
+    for (const c of cities)
+      if (c.indexable >= min) out.push({ path: `/hospitals/${c.stateSlug}/${c.slug}/insurer/${i.slug}`, lastmod: null });
   }
   const rates = await many<{ slug: string }>(sql`select distinct slug from treatment_rate order by 1`);
   if (rates.length) out.push({ path: "/treatment-prices", lastmod: null });

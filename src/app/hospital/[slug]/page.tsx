@@ -12,7 +12,7 @@ import { VISIT_LABEL } from "@/lib/policy";
 import { branchRelated } from "@/lib/queries/related";
 import { findRedirect, getBranchCore, getBranchProfile, listReviews, type BranchCore, type Hours } from "@/lib/queries/profile";
 import { abs, breadcrumbLd, hospitalLd } from "@/lib/schema-org";
-import { SCHEMES } from "@/lib/schemes";
+import { SCHEMES, payerPagePath } from "@/lib/schemes";
 import { titleCaseEnum } from "@/lib/text";
 import { parseBranchParam, urls } from "@/lib/urls";
 
@@ -444,7 +444,13 @@ export default async function BranchPage(props: Props) {
                     {checkedPayers.map((y) => (
                       <tr key={`${y.payerCode}-${y.plan ?? ""}-${y.mode}`} className="border-t border-line align-top">
                         <th scope="row" className="px-4 py-3 font-semibold">
-                          {y.payerName}
+                          {payerPagePath(y.payerCode) ? (
+                            <Link href={payerPagePath(y.payerCode)!} className="link">
+                              {y.payerName}
+                            </Link>
+                          ) : (
+                            y.payerName
+                          )}
                           {y.plan ? <span className="font-normal"> ({y.plan})</span> : null}
                         </th>
                         <td className="px-4 py-3">
