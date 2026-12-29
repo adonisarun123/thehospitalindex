@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Crumb } from "@/components/breadcrumbs";
 import { HubSummary } from "@/components/hub-summary";
 import { PageHeader } from "@/components/page-header";
+import { BrowseLayout } from "@/components/browse-rail";
 import { JsonLd } from "@/components/json-ld";
 import { hubIsIndexable } from "@/lib/gates";
 import { POLICY } from "@/lib/policy";
@@ -72,7 +73,7 @@ export default async function StatePage(props: Props) {
         ) : null}
         <HubSummary stats={stats} place={state.name} />
       </PageHeader>
-      <div className="wrap">
+      <BrowseLayout current="hospitals">
       {counts.published === 0 ? (
         <div className="card mt-8 max-w-3xl p-6 sm:p-8">
           <p className="display text-xl font-bold">We have not published any hospital branches in {state.name} yet.</p>
@@ -104,7 +105,7 @@ export default async function StatePage(props: Props) {
             <h2 id="cities-h" className="h-section">
               Cities, towns and villages
             </h2>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {cities.map((c) => (
                 <li key={c.id}>
                   <Link href={urls.city(state.slug, c.slug)} className="card-link flex min-h-16 items-center justify-between gap-3 p-4 text-ink no-underline">
@@ -152,7 +153,7 @@ export default async function StatePage(props: Props) {
           ) : null}
         </>
       )}
-      </div>
+      </BrowseLayout>
     </>
   );
 }

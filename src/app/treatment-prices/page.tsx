@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BrowseLayout } from "@/components/browse-rail";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
 import { listRates } from "@/lib/queries/schemes";
@@ -58,48 +59,52 @@ export default async function TreatmentPrices(props: Props) {
           not what a hospital charges other patients, and a hospital&apos;s own bill can be higher or lower.
         </p>
       </PageHeader>
-      <div className="wrap">
+      <BrowseLayout current="prices">
         <p className="mt-6 max-w-3xl">
           Source: the CGHS rate list notified by the Ministry of Health and Family Welfare on 3 October 2025, in force from 13 October
           2025. The figure beside each item is the semi-private ward rate at a NABH-accredited hospital in a Tier I city; each page gives
           all three city tiers and hospital categories. {rates.length ? `${rates.length} items are listed.` : "The list has not been loaded yet."}
         </p>
-        {groups.size ? (
-          <nav aria-label="Specialities" className="mt-6">
-            <ul className="flex flex-wrap gap-x-4 gap-y-1">
-              {[...groups.entries()].map(([g, items]) => (
-                <li key={g}>
-                  <Link
-                    className="link inline-flex min-h-11 items-center"
-                    href={`${path}?speciality=${anchor(g)}`}
-                    aria-current={g === open ? "page" : undefined}
-                  >
-                    {g}
-                  </Link>{" "}
-                  <span className="meta">({items.length})</span>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ) : null}
         {[...groups.entries()].filter(([g]) => g === open).map(([g, items]) => (
-          <section key={g} aria-labelledby={anchor(g)} className="mt-10">
-            <h2 id={anchor(g)} className="text-lg font-semibold">
-              {g} <span className="meta">({items.length})</span>
+          <section key={g} aria-labelledby={anchor(g)} className="mt-8">
+            <h2 id={anchor(g)} className="h-section">
+              {g} <span className="meta font-sans text-base font-normal">({items.length})</span>
             </h2>
-            <ul className="mt-3 columns-1 gap-6 md:columns-2">
+            <p className="meta mt-1">Semi-private ward, NABH-accredited hospital, Tier I city.</p>
+            <ul className="mt-3 max-w-4xl border-t-2 border-ink">
               {items.map((r) => (
-                <li key={r.code} className="break-inside-avoid py-1">
-                  <Link className="link" href={urls.treatmentPrice(r.slug)}>
-                    {r.name}
-                  </Link>{" "}
-                  <span className="meta">{inr(r.nabh)}</span>
+                <li key={r.code} className="border-b border-line">
+                  <Link className="flex min-h-11 items-center justify-between gap-4 py-2 text-ink no-underline hover:text-teal" href={urls.treatmentPrice(r.slug)}>
+                    <span>{r.name}</span>
+                    <span className="shrink-0 font-semibold tabular-nums">{inr(r.nabh)}</span>
+                  </Link>
                 </li>
               ))}
             </ul>
           </section>
         ))}
-      </div>
+        {groups.size ? (
+          <nav aria-labelledby="tp-groups-h" className="mt-8">
+            <h2 id="tp-groups-h" className="h-section">
+              {open ? "Other specialities" : "Pick a speciality"}
+            </h2>
+            <ul className="mt-3 grid gap-x-8 border-t-2 border-ink sm:grid-cols-2 xl:grid-cols-3">
+              {[...groups.entries()].map(([g, items]) => (
+                <li key={g} className="border-b border-line">
+                  <Link
+                    className={`flex min-h-11 items-center justify-between gap-3 py-2 no-underline hover:text-teal ${g === open ? "font-semibold text-teal-dark" : "text-ink"}`}
+                    href={`${path}?speciality=${anchor(g)}`}
+                    aria-current={g === open ? "page" : undefined}
+                  >
+                    <span>{g}</span>
+                    <span className="meta tabular-nums">{items.length}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+      </BrowseLayout>
     </>
   );
 }

@@ -51,9 +51,9 @@ export const MenuIcon = (p: P) => (
 );
 
 /** The wordmark's mark: an index tab with a cross cut out of it. */
-export const Mark = ({ className }: P) => (
+export const Mark = ({ className, cut = "#fff" }: P & { /** Colour of the cross: the surface the mark sits on. */ cut?: string }) => (
   <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" className={className}>
     <path d="M4 8a4 4 0 0 1 4-4h9l3 4h4a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8Z" fill="currentColor" />
-    <path d="M14.500 12h3v4.500H22v3h-4.500V24h-3v-4.500H10v-3h4.500V12Z" fill="#fff" />
+    <path d="M14.500 12h3v4.500H22v3h-4.500V24h-3v-4.500H10v-3h4.500V12Z" fill={cut} />
   </svg>
 );
