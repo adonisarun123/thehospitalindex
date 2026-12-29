@@ -12,8 +12,8 @@ Output: <dir>/cghs_hco.json. Reuse basis: public CGHS portal listing, the same
 basis as the NABH register (see build status, open decision 1).
 """
 import json
+import subprocess
 import sys
-import urllib.request
 from pathlib import Path
 
 URL = ("https://cghs.mohfw.gov.in/AHIMSG5/hislogin/getEmpanelledHospitalsLgnFtr"
@@ -23,10 +23,9 @@ UA = "TheHospitalIndex-data/1.0 (+https://www.thehospitalindex.com/sources)"
 
 def main() -> None:
     out = Path(sys.argv[1]) / "cghs_hco.json"
-    req = urllib.request.Request(URL, headers={"User-Agent": UA, "Accept": "application/json",
-                                               "Referer": "https://cghs.mohfw.gov.in/"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        body = r.read()
+    # curl, not urllib: it uses the system trust store, which a python.org Python on macOS does not.
+    body = subprocess.run(["curl", "-sS", "--fail", "-m", "120", "-A", UA, "-H", "Accept: application/json",
+                           "-e", "https://cghs.mohfw.gov.in/", URL], check=True, capture_output=True).stdout
     rows = json.loads(body).get("hospitalList") or []
     if len(rows) < 500:
         sys.exit(f"Only {len(rows)} rows returned: the portal may have changed. Nothing written.")
