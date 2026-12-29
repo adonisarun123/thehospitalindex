@@ -25,6 +25,13 @@ One line per item. Newest at the bottom. Used to avoid repeating a question.
 | 2026-w50 | hub | /hospitals/rajasthan/jaipur/specialty/orthopaedics | Orthopaedic hospitals in Jaipur |
 | 2026-w50 | hub | /hospitals/tamil-nadu/chennai/specialty/physical-medicine-and-rehabilitation | Physical medicine and rehabilitation in Chennai |
 | 2026-w50 | hub | /hospitals/karnataka/bengaluru/specialty/orthopaedics | Orthopaedic hospitals in Bengaluru |
+| 2026-w51 | post | /blog/co-payment-deductible-sub-limit-health-insurance | What is the difference between co-payment, deductible and sub-limit in health insurance? |
+| 2026-w51 | post | /blog/health-insurance-portability-india | Can I switch health insurer without losing my waiting period, and when do I apply? |
+| 2026-w51 | post | /blog/nabh-accreditation-vs-entry-level-certification | What is the difference between NABH accreditation and entry-level certification? |
+| 2026-w51 | post | /blog/multispecialty-vs-specialty-hospital-vs-nursing-home | What is the difference between a multispecialty hospital, a super-specialty hospital and a nursing home? |
+| 2026-w51 | hub | /hospitals/tamil-nadu/chennai/specialty/orthopaedics | Orthopaedic hospitals in Chennai |
+| 2026-w51 | hub | /hospitals/rajasthan/jaipur/specialty/physical-medicine-and-rehabilitation | Physical medicine and rehabilitation in Jaipur |
+| 2026-w51 | hub | /hospitals/maharashtra/pune/specialty/physical-medicine-and-rehabilitation | Physical medicine and rehabilitation in Pune |
 | 2026-w52 | post | /blog/ayushman-vay-vandana-card-senior-citizens-70 | How do I apply for the Ayushman Vay Vandana card, and can I use it at a private hospital? |
 | 2026-w52 | post | /blog/day-care-treatment-health-insurance | Is day care treatment covered by health insurance without 24 hours of hospitalisation? |
 | 2026-w52 | post | /blog/how-to-choose-hospital-for-delivery-india | How do I choose a hospital for delivery, and what should I ask before booking? |
