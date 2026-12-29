@@ -53,6 +53,11 @@ export default function Sources() {
           the <Link href="/treatment-prices" className="link">treatment prices</Link> pages. They are scheme rates, not a hospital’s own prices.
         </li>
         <li>
+          <strong>Insurers’ published network lists</strong> (IFFCO Tokio, ManipalCigna): whether a branch is on the insurer’s cashless network
+          list, matched on name and PIN code or town. A list tells us nothing else about a hospital, and networks change: confirm cashless
+          cover with the insurer before admission.
+        </li>
+        <li>
           <strong>Hospitals’ own websites</strong>: departments, services, beds, emergency information and the insurers a hospital lists. These are
           labelled “Hospital supplied”. Facts from a hospital group’s website that do not say which branch they apply to are not shown.
         </li>

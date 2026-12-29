@@ -38,6 +38,11 @@ class Matching(unittest.TestCase):
         self.assertIsNone(judge(r, tokens(r.name), branch("Shanti Nursing Home", places={"delhi"})))
         self.assertIsNone(judge(r, tokens(r.name), branch("Shanti Mukand Hospital", places={"agra"})))
 
+    def test_same_name_same_town_but_another_pin_is_not_a_match(self):
+        r = rec("Siddhivinayak Hospital", city="Pune", pin="411001")
+        self.assertIsNone(judge(r, tokens(r.name), branch("Siddhivinayak Hospital", pin="411045", places={"pune"})))
+        self.assertIsNotNone(judge(r, tokens(r.name), branch("Siddhivinayak Hospital", places={"pune"})))
+
 
     def test_neighbours_that_share_only_generic_words(self):
         r = rec("Spandan Heart Institute", lat=21.14, lng=79.08)
